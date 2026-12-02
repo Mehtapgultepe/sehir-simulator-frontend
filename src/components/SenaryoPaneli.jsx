@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { adresAra } from '../api'
 import { sayi } from '../bicim'
+import Senaryolar from './Senaryolar'
 import Tablo from './Tablo'
 
 const HAZIR = [
@@ -14,7 +15,7 @@ export default function SenaryoPaneli({
   bilgi, saat, setSaat, canli, setCanli, canliDurum, canliYenileniyor, onCanliYenile,
   kapali, parcaAdlari, onYolAra, onGrupAc, onTumunuAc, onHazir, mesaj,
   kritikGoster, setKritikGoster, kritikAdet, setKritikAdet, mahalleGoster, setMahalleGoster,
-  riskGoster, setRiskGoster, senaryo, tahliye, onTahliyeTemizle, onAdresSec, mod,
+  riskGoster, setRiskGoster, senaryo, tahliye, onTahliyeTemizle, onAdresSec, mod, onSenaryoAc,
 }) {
   const [yolAdi, setYolAdi] = useState('')
   const [adres, setAdres] = useState('')
@@ -124,6 +125,9 @@ export default function SenaryoPaneli({
               <button className="baglanti" onClick={onTumunuAc}>Tümünü aç</button>
             </div>
           )}
+          <div className="senaryo-kutu">
+            <Senaryolar kapali={kapali} saat={saat} onAc={onSenaryoAc} />
+          </div>
         </div>
       </div>
 

@@ -42,6 +42,12 @@ export const api = {
   yerOneri: (g) => post('/planlama/yer-oneri', g),
   canliDurum: () => json('/canli-trafik'),
   canliYenile: () => post('/canli-trafik/yenile', {}),
+  senaryolar: () => json('/senaryolar'),
+  senaryoKaydet: (g) => post('/senaryolar', g),
+  senaryoAc: (kimlik) => json(`/senaryolar/${encodeURIComponent(kimlik)}`),
+  senaryoSil: (kimlik) => json(`/senaryolar/${encodeURIComponent(kimlik)}`, { method: 'DELETE' }),
+  toplanmaAlanlari: () => json('/planlama/toplanma-alanlari'),
+  toplanmaAlanlariKaydet: (satirlar) => json('/planlama/toplanma-alanlari', { method: 'PUT', govde: satirlar }),
   rapor: async (govde) => (await istek('/rapor', { method: 'POST', govde })).blob(),
 }
 

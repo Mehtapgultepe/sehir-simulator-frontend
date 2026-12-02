@@ -88,6 +88,17 @@ summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 .grafik { margin-top: 10px; }
 .ortala { max-width: 560px; margin: 15vh auto; text-align: center; padding: 0 16px; }
 
+.senaryo-kutu { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--cizgi); }
+.senaryo-listesi { list-style: none; padding: 0; margin: 8px 0 0; }
+.senaryo-listesi li {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 6px 0; border-bottom: 1px solid var(--cizgi); font-size: 13px;
+}
+.senaryo-bilgi { min-width: 0; overflow-wrap: anywhere; }
+.senaryo-bilgi .not { display: block; margin: 2px 0 0; font-size: 12px; }
+.senaryo-listesi button { padding: 4px 8px; font-size: 12px; }
+
+
 
 /* ------------------------------------------------------------ düzen */
 .uygulama { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }

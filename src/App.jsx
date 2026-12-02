@@ -22,6 +22,7 @@ export default function App() {
   const [yollar, setYollar] = useState(null)
   const [mahalleler, setMahalleler] = useState(null)
   const [acilisHatasi, setAcilisHatasi] = useState(null)
+  const [deneme, setDeneme] = useState(0)
 
   // ---------------------------------------------------------------- senaryo
   const [saat, setSaat] = useState(8)
@@ -59,13 +60,28 @@ export default function App() {
   const [simSonuc, setSimSonuc] = useState(null)
   const [saatlikSonuc, setSaatlikSonuc] = useState(null)
 
+  // Backend yeni açıldıysa yol ağı birkaç saniye içinde yüklenir: hata verince hemen pes etme, 2 dk boyunca yeniden dene
   useEffect(() => {
-    Promise.all([api.bilgi(), api.yollar(), api.mahalleler()])
-      .then(([b, y, m]) => {
-        setBilgi(b); setYollar(y); setMahalleler(m.features?.length ? m : null)
-        setSaat(b.varsayilan_saat)
-      })
-      .catch((e) => setAcilisHatasi(e.message))
+    let iptal = false
+    let zamanlayici
+    const yukle = (n) => {
+      Promise.all([api.bilgi(), api.yollar(), api.mahalleler()])
+        .then(([b, y, m]) => {
+          if (iptal) return
+          setBilgi(b); setYollar(y); setMahalleler(m.features?.length ? m : null)
+          setSaat(b.varsayilan_saat); setAcilisHatasi(null)
+        })
+        .catch((e) => {
+          if (iptal) return
+          const veriYok = /veri_indir/.test(e.message)
+          if (!veriYok && n < 40) {
+            setDeneme(n + 1)
+            zamanlayici = setTimeout(() => yukle(n + 1), 3000)
+          } else setAcilisHatasi(e.message)
+        })
+    }
+    yukle(0)
+    return () => { iptal = true; clearTimeout(zamanlayici) }
   }, [])
 
   // Kapalı yollar ya da saat değişince erişim yeniden hesaplanır
@@ -134,6 +150,12 @@ export default function App() {
   const parcalariKapat = (parcalar, metin) =>
     kapaliDegistir(Array.from(new Set([...kapaliRef.current, ...parcalar])), metin)
 
+  const onSenaryoAc = (r) => {
+    setCanli(false); setSaat(r.saat)
+    kapaliDegistir(r.kapali, `“${r.ad}” senaryosu açıldı`)
+    setTahliyeNokta(null); setTahliye(null)
+  }
+
   const onYolAra = async (ad) => {
     try {
       const { parcalar } = await api.yolAra(ad)
@@ -172,11 +194,23 @@ export default function App() {
       <div className="ortala">
         <h1>Backend'e ulaşılamadı</h1>
         <p>{acilisHatasi}</p>
-        <p className="not">Backend'in çalıştığından emin olun: <code>uvicorn api.main:app</code> (port 8000).</p>
+        <p className="not">
+          Backend'in çalıştığından emin olun: <code>cd sehir-simulator-backend</code> ve
+          {' '}<code>uvicorn api.main:app --port 8000</code>. Docker'da: <code>make baslat</code>.
+          Veri yoksa önce <code>python veri_indir.py</code>.
+        </p>
+        <button onClick={() => window.location.reload()}>Tekrar dene</button>
       </div>
     )
   }
-  if (!bilgi || !yollar) return <div className="ortala"><p>Yol ağı yükleniyor…</p></div>
+  if (!bilgi || !yollar) {
+    return (
+      <div className="ortala">
+        <p>{deneme ? `Backend bekleniyor… (${deneme}. deneme)` : 'Yol ağı yükleniyor…'}</p>
+        {deneme > 0 && <p className="not">Backend açılırken yol ağını yükler; bu birkaç saniye sürebilir.</p>}
+      </div>
+    )
+  }
 
   const o = senaryo?.ozet
   const nf = o?.nufus
@@ -219,7 +253,7 @@ export default function App() {
               canli={canli} setCanli={setCanli} canliDurum={canliDurum} canliYenileniyor={canliYenileniyor} onCanliYenile={onCanliYenile}
               kapali={kapali} parcaAdlari={parcaAdlari} onYolAra={onYolAra} onTumunuAc={tumunuAc} onHazir={onHazir}
               onGrupAc={(ps) => kapaliDegistir(kapali.filter((p) => !ps.includes(p)), `${parcaAdlari[ps[0]] || 'Yol'} açıldı`)}
-              onAdresSec={onAdresSec} mesaj={mesaj}
+              onAdresSec={onAdresSec} mesaj={mesaj} onSenaryoAc={onSenaryoAc}
               kritikGoster={kritikGoster} setKritikGoster={setKritikGoster} kritikAdet={kritikAdet} setKritikAdet={setKritikAdet}
               mahalleGoster={mahalleGoster} setMahalleGoster={setMahalleGoster}
               riskGoster={riskGoster} setRiskGoster={setRiskGoster}

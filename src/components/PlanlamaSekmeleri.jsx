@@ -47,6 +47,22 @@ export default function PlanlamaSekmeleri(p) {
 
 function Toplanma({ kapali, saat, toplanmaSonuc: r, setToplanmaSonuc }) {
   const islem = useIslem()
+  const [alanlar, setAlanlar] = useState([])
+  const [kayit, setKayit] = useState(null)
+
+  useEffect(() => { api.toplanmaAlanlari().then(setAlanlar).catch(() => setAlanlar([])) }, [])
+
+  const degistir = (i, deger) => setAlanlar(alanlar.map((a, j) => (
+    j === i ? { ...a, alan_m2: deger === '' ? null : Math.max(0, Number(deger) || 0) } : a)))
+  const kaydet = async () => {
+    try {
+      setAlanlar(await api.toplanmaAlanlariKaydet(alanlar))
+      setKayit('Kaydedildi.')
+      if (r?.var) setToplanmaSonuc(await api.toplanma(kapali, saat))
+    } catch (e) { setKayit(e.message) }
+  }
+  const bilinen = alanlar.filter((a) => a.alan_m2).length
+
   return (
     <>
       <p className="not">Herkes yürüyerek en yakın toplanma alanına gider. Kapasite = alan ÷ 2 m² (resmî kişi başı
@@ -56,7 +72,10 @@ function Toplanma({ kapali, saat, toplanmaSonuc: r, setToplanmaSonuc }) {
       {r && !r.var && <p className="mesaj uyari">Toplanma alanı verisi yok (backend'de <code>python veri_indir.py --toplanma</code>).</p>}
       {r?.var && (
         <>
-          {!r.alan_bilgisi_var && <p className="mesaj uyari">Alan büyüklükleri yok; <code>veri_indir.py --toplanma</code> ile yeniden indirin.</p>}
+          {!r.alan_bilgisi_var && (
+            <p className="mesaj uyari">Alan büyüklükleri bilinmiyor. Aşağıdaki tablodan girin ya da resmî listeyi
+              {' '}<code>python toplanma_alan_yukle.py liste.csv</code> ile yükleyin.</p>
+          )}
           <div className="gostergeler">
             <Gosterge baslik="Toplanma alanı" deger={sayi(r.ozet.alan_sayisi)} aciklama={`${r.ozet.alani_bilinen} tanesinin büyüklüğü biliniyor`} />
             <Gosterge baslik="Kişi başı alan (ilçe)" deger={r.ozet.kisi_basi_m2 != null ? `${sayi(r.ozet.kisi_basi_m2, 2)} m²` : '—'}
@@ -67,6 +86,28 @@ function Toplanma({ kapali, saat, toplanmaSonuc: r, setToplanmaSonuc }) {
           <Tablo satirlar={r.alanlar} />
           {r.mahalleler?.length > 0 && <><h3>Mahallelere göre</h3><Tablo satirlar={r.mahalleler} /></>}
         </>
+      )}
+      {alanlar.length > 0 && (
+        <details>
+          <summary>Toplanma alanlarının büyüklükleri (düzenlenebilir) · {bilinen}/{alanlar.length} biliniyor</summary>
+          <p className="not">Kaynak: kayıtlı değer, yoksa OpenStreetMap tahmini (alanın kendisi ya da 60 m içindeki park,
+            meydan, okul bahçesi). Boş bırakılan alan OSM tahminine döner.</p>
+          <div className="tablo-kutu">
+            <table>
+              <thead><tr><th>Toplanma alanı</th><th>Alan (m²)</th><th>Kaynak</th></tr></thead>
+              <tbody>
+                {alanlar.map((a, i) => (
+                  <tr key={a.dugum}>
+                    <td>{a.ad}</td>
+                    <td><input type="number" min="0" step="100" value={a.alan_m2 ?? ''} onChange={(e) => degistir(i, e.target.value)} /></td>
+                    <td>{a.kaynak}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <button className="ikincil" onClick={kaydet}>Alan büyüklüklerini kaydet</button> {kayit && <span className="not">{kayit}</span>}
+        </details>
       )}
     </>
   )

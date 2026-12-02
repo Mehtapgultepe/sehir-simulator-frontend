@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { sayi } from '../bicim'
+import Senaryolar from './Senaryolar'
 
 export default function Kenar({
   bilgi, saat, setSaat, mod, setMod, kapali, onYolAra, onTumunuAc,
   kritikGoster, setKritikGoster, kritikAdet, setKritikAdet,
-  mahalleGoster, setMahalleGoster, mesaj,
+  mahalleGoster, setMahalleGoster, mesaj, onSenaryoAc,
 }) {
   const [yolAdi, setYolAdi] = useState('')
   const profil = bilgi.trafik.profil[saat]
@@ -42,6 +43,8 @@ export default function Kenar({
         <p className="not">Kapalı yol parçası: {kapali.length}</p>
         {mesaj && <p className={`mesaj ${mesaj.tur}`}>{mesaj.metin}</p>}
       </section>
+
+      <Senaryolar kapali={kapali} saat={saat} onAc={onSenaryoAc} />
 
       <section>
         <label>Kritik yollar</label>
