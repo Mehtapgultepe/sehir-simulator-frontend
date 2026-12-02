@@ -21,7 +21,7 @@ export default function RaporButonu({ ozet, sayfalar, dosyaAdi }) {
   }
   return (
     <section className="kart">
-      <h2>AFAD raporu</h2>
+      <h2>Planlama raporu</h2>
       <p className="not">Ekrandaki senaryonun bütün tablolarını tek bir Excel dosyasında indirir. Çalıştırılan analizler de eklenir.</p>
       <button onClick={indir} disabled={yukleniyor}>{yukleniyor ? 'Hazırlanıyor…' : 'Excel raporunu indir'}</button>
       {hata && <p className="mesaj hata">{hata}</p>}

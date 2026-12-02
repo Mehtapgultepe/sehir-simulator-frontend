@@ -1,7 +1,7 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import L from 'leaflet'
 import {
-  CircleMarker, GeoJSON, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMapEvents,
+  CircleMarker, GeoJSON, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap, useMapEvents,
 } from 'react-leaflet'
 import { ROTA_RENKLERI, dolulukRengi, sayi, sureRengi } from '../bicim'
 
@@ -10,6 +10,15 @@ const yildizIkon = L.divIcon({ className: 'ikon ikon-yildiz', html: '★', iconS
 const bayrakIkon = L.divIcon({ className: 'ikon ikon-bayrak', html: '⚑', iconSize: [24, 24] })
 const ROTA_ADLARI = ['En iyi rota', '1. alternatif', '2. alternatif']
 
+// Adres seçilince haritayı oraya kaydırır
+function Odak({ odak }) {
+  const map = useMap()
+  useEffect(() => { if (odak) map.flyTo(odak, 16) }, [odak, map])
+  return null
+}
+
+const olcumRengi = (o) => (o.kapali ? '#111111' : o.oran >= 2 ? '#d73027' : o.oran >= 1.3 ? '#fdae61' : '#1a9850')
+
 function Tiklama({ onTik }) {
   useMapEvents({ click: (e) => onTik(e.latlng) })
   return null
@@ -17,7 +26,7 @@ function Tiklama({ onTik }) {
 
 export default function Harita({
   bilgi, yollar, mahalleler, parcaSure, kapali, kritikSet, riskler,
-  tahliye, toplanmaSonuc, hastaneSonuc, oneriler, onTik,
+  tahliye, toplanmaSonuc, hastaneSonuc, oneriler, onTik, odak, canliOlcumler,
 }) {
   const renderer = useMemo(() => L.canvas({ tolerance: 4 }), [])
   const kapaliSet = useMemo(() => new Set(kapali), [kapali])
@@ -95,6 +104,13 @@ export default function Harita({
             <Tooltip>Önerilen yeni {oneriler.tur === 'acil' ? 'acil servis' : 'toplanma alanı'} #{i + 1}</Tooltip>
           </Marker>
         ))}
+        {canliOlcumler?.map((o, i) => (
+          <CircleMarker key={`c${i}`} center={o.konum} radius={5}
+            pathOptions={{ color: '#ffffff', weight: 1.5, fillColor: olcumRengi(o), fillOpacity: 1 }}>
+            <Tooltip>{o.kapali ? 'Kaynak: yol kapalı' : `Şu an ${o.anlik_kmh} km/s · boşken ${o.serbest_kmh} km/s (×${o.oran})`}</Tooltip>
+          </CircleMarker>
+        ))}
+        <Odak odak={odak} />
         <Tiklama onTik={onTik} />
       </MapContainer>
 
@@ -108,6 +124,7 @@ export default function Harita({
         <div><span style={{ color: '#111' }}>■</span> Kapalı yol</div>
         {kritikSet && kritikSet.size > 0 && <div><span style={{ color: '#2166ac' }}>■</span> Kritik yol</div>}
         {riskler && <div><span style={{ color: '#b2182b' }}>■</span> Enkaz riski</div>}
+        {canliOlcumler && <div><span style={{ color: '#fdae61' }}>●</span> Canlı ölçüm noktası</div>}
       </div>
     </div>
   )

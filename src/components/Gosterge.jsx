@@ -10,7 +10,7 @@ export default function Gosterge({ baslik, deger, fark, aciklama, tersRenk = tru
       <div className="g-baslik">{baslik}</div>
       <div className="g-deger">{deger}</div>
       {fark !== undefined && fark !== null && fark !== 0 && (
-        <div className={`g-fark ${sinif}`}>{fark > 0 ? '↑' : '↓'} {typeof fark === 'number' ? fark.toFixed(1) : fark}</div>
+        <div className={`g-fark ${sinif}`}>{fark > 0 ? '↑' : '↓'} {typeof fark === 'number' ? Math.abs(fark).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) : fark}</div>
       )}
     </div>
   )

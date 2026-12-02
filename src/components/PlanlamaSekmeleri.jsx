@@ -24,11 +24,11 @@ const Durum = ({ islem }) => (
   </>
 )
 
-export default function AfadSekmeleri(p) {
+export default function PlanlamaSekmeleri(p) {
   const [sekme, setSekme] = useState(0)
   return (
     <section className="kart">
-      <h2>AFAD araçları</h2>
+      <h2>Afet planlama araçları</h2>
       <p className="not">Hepsi seçili saat ve kapalı yollarla hesaplanır.</p>
       <div className="sekmeler">
         {SEKMELER.map((s, i) => (
@@ -49,7 +49,7 @@ function Toplanma({ kapali, saat, toplanmaSonuc: r, setToplanmaSonuc }) {
   const islem = useIslem()
   return (
     <>
-      <p className="not">Herkes yürüyerek en yakın toplanma alanına gider. Kapasite = alan ÷ 2 m² (AFAD'ın kişi başı
+      <p className="not">Herkes yürüyerek en yakın toplanma alanına gider. Kapasite = alan ÷ 2 m² (resmî kişi başı
         2 m² hedefi). Haritada: yeşil normal, turuncu %80 üstü, kırmızı kapasite aşımı, gri büyüklüğü bilinmiyor.</p>
       <button onClick={() => islem.calistir(async () => setToplanmaSonuc(await api.toplanma(kapali, saat)))}>Hesapla</button>
       <Durum islem={islem} />

@@ -33,12 +33,26 @@ export const api = {
   saatlik: (kapali, saat) => post('/saatlik', { kapali, saat }),
   kritik: (adet) => json(`/kritik-yollar?adet=${adet}`),
   simulasyon: (oranlar, tekrar, saat) => post('/simulasyon', { oranlar, tekrar, saat }),
-  toplanma: (kapali, saat) => post('/afad/toplanma-kapasitesi', { kapali, saat }),
-  yataklar: () => json('/afad/hastane-yataklari'),
-  yataklariKaydet: (satirlar) => json('/afad/hastane-yataklari', { method: 'PUT', govde: satirlar }),
-  hastane: (g) => post('/afad/hastane-kapasitesi', g),
-  riskler: () => json('/afad/afet-riskleri'),
-  afet: (g) => post('/afad/afet', g),
-  yerOneri: (g) => post('/afad/yer-oneri', g),
+  toplanma: (kapali, saat) => post('/planlama/toplanma-kapasitesi', { kapali, saat }),
+  yataklar: () => json('/planlama/hastane-yataklari'),
+  yataklariKaydet: (satirlar) => json('/planlama/hastane-yataklari', { method: 'PUT', govde: satirlar }),
+  hastane: (g) => post('/planlama/hastane-kapasitesi', g),
+  riskler: () => json('/planlama/afet-riskleri'),
+  afet: (g) => post('/planlama/afet', g),
+  yerOneri: (g) => post('/planlama/yer-oneri', g),
+  canliDurum: () => json('/canli-trafik'),
+  canliYenile: () => post('/canli-trafik/yenile', {}),
   rapor: async (govde) => (await istek('/rapor', { method: 'POST', govde })).blob(),
+}
+
+// Adres arama: OpenStreetMap Nominatim (yalnızca ilçe kutusu içinde, en fazla 5 sonuç)
+export async function adresAra(metin, merkez) {
+  const [lat, lon] = merkez
+  const kutu = [lon - 0.06, lat + 0.05, lon + 0.06, lat - 0.05].join(',')
+  const url = 'https://nominatim.openstreetmap.org/search?' + new URLSearchParams({
+    q: metin, format: 'json', limit: '5', viewbox: kutu, bounded: '1', 'accept-language': 'tr',
+  })
+  const r = await fetch(url)
+  if (!r.ok) throw new Error('Adres araması şu an yapılamıyor.')
+  return (await r.json()).map((x) => ({ ad: x.display_name, lat: Number(x.lat), lng: Number(x.lon) }))
 }

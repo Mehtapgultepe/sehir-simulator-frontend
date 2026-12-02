@@ -1,13 +1,20 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api'
-import { sayi } from './bicim'
-import AfadSekmeleri from './components/AfadSekmeleri'
+import PlanlamaSekmeleri from './components/PlanlamaSekmeleri'
 import { KritikYollar, Saatlik, Simulasyon } from './components/Analizler'
 import Gostergeler from './components/Gostergeler'
 import Harita from './components/Harita'
-import Kenar from './components/Kenar'
 import RaporButonu from './components/RaporButonu'
+import SenaryoPaneli from './components/SenaryoPaneli'
 import Tablo from './components/Tablo'
+import UstPanel from './components/UstPanel'
+import YardimPaneli from './components/YardimPaneli'
+import { Bildirim, HosGeldin } from './components/Bildirim'
+
+const HOSGELDIN_ANAHTARI = 'sehir-simulator-hosgeldin'
+function hosgeldinGorulduMu() {
+  try { return localStorage.getItem(HOSGELDIN_ANAHTARI) === '1' } catch (e) { return false }
+}
 
 export default function App() {
   // ---------------------------------------------------------------- başlangıç verisi
@@ -20,10 +27,23 @@ export default function App() {
   const [saat, setSaat] = useState(8)
   const [kapali, setKapali] = useState([])
   const [mod, setMod] = useState('kapat')
+  const [sayfa, setSayfa] = useState('senaryo')
+  const [hesaplaniyor, setHesaplaniyor] = useState(false)
   const [senaryo, setSenaryo] = useState(null)
   const [mesaj, setMesaj] = useState(null)
   const [tahliyeNokta, setTahliyeNokta] = useState(null)
   const [tahliye, setTahliye] = useState(null)
+  const [canli, setCanli] = useState(false)
+  const [canliDurum, setCanliDurum] = useState(null)
+  const [canliSurum, setCanliSurum] = useState(0)
+  const [canliYenileniyor, setCanliYenileniyor] = useState(false)
+  const [bildirim, setBildirim] = useState(null)
+  const [odak, setOdak] = useState(null)
+  const [hosgeldin, setHosgeldin] = useState(!hosgeldinGorulduMu())
+  const etkinSaat = canli ? -1 : saat  // API'ye giden saat: -1 = canlı trafik
+  const saatYazi = canli ? `Canlı${canliDurum?.guncelleme ? ` · ${canliDurum.guncelleme}` : ''}` : `${String(saat).padStart(2, '0')}:00`
+  const kapaliRef = useRef([])
+  kapaliRef.current = kapali
 
   // ---------------------------------------------------------------- görünüm ve analizler
   const [mahalleGoster, setMahalleGoster] = useState(true)
@@ -52,17 +72,26 @@ export default function App() {
   useEffect(() => {
     if (!bilgi) return
     let iptal = false
-    api.senaryo(kapali, saat).then((s) => { if (!iptal) setSenaryo(s) })
-      .catch((e) => setMesaj({ tur: 'hata', metin: e.message }))
+    setHesaplaniyor(true)
+    api.senaryo(kapali, etkinSaat).then((s) => {
+      if (iptal) return
+      setSenaryo(s)
+      if (canli) api.canliDurum().then(setCanliDurum).catch(() => {})
+    })
+      .catch((e) => {
+        if (canli) { setCanli(false); setMesaj({ tur: 'uyari', metin: `${e.message} Saat seçimine dönüldü.` }) }
+        else setMesaj({ tur: 'hata', metin: e.message })
+      })
+      .finally(() => { if (!iptal) setHesaplaniyor(false) })
     return () => { iptal = true }
-  }, [bilgi, kapali, saat])
+  }, [bilgi, kapali, etkinSaat, canliSurum])
 
   // Tahliye noktası seçiliyse senaryo değişince rotalar da güncellenir
   useEffect(() => {
     if (!tahliyeNokta) return
-    api.tahliye(tahliyeNokta.lat, tahliyeNokta.lng, kapali, saat).then(setTahliye)
+    api.tahliye(tahliyeNokta.lat, tahliyeNokta.lng, kapali, etkinSaat).then(setTahliye)
       .catch((e) => setMesaj({ tur: 'hata', metin: e.message }))
-  }, [tahliyeNokta, kapali, saat])
+  }, [tahliyeNokta, kapali, etkinSaat, canliSurum])
 
   useEffect(() => {
     if (bilgi?.kritik_var) api.kritik(kritikAdet).then(setKritik).catch(() => setKritik(null))
@@ -72,10 +101,22 @@ export default function App() {
     if (riskGoster && !riskler) api.riskler().then((r) => setRiskler(r.siniflar)).catch(() => setRiskGoster(false))
   }, [riskGoster, riskler])
 
+  const parcaAdlari = useMemo(() => (yollar ? yollar.features.map((f) => f.properties.ad) : []), [yollar])
+  const parcaAdlariRef = useRef([])
+  parcaAdlariRef.current = parcaAdlari
+
   const kritikSet = useMemo(() => (kritikGoster && kritik?.var
     ? new Set(kritik.yollar.flatMap((y) => y.parcalar)) : null), [kritikGoster, kritik])
 
   // ---------------------------------------------------------------- etkileşim
+  // Kapalı yolları değiştirir ve "Geri al" bildirimi gösterir
+  const kapaliDegistir = useCallback((yeni, metin) => {
+    const onceki = kapaliRef.current
+    setKapali(yeni)
+    setMesaj(null)
+    setBildirim({ metin, geriAl: () => { setKapali(onceki); setBildirim(null) }, zaman: Date.now() })
+  }, [])
+
   const onTik = useCallback(async ({ lat, lng }) => {
     try {
       if (mod === 'tahliye') {
@@ -83,17 +124,46 @@ export default function App() {
         return
       }
       const { parca } = await api.enYakinYol(lat, lng)
-      setKapali((k) => (k.includes(parca) ? k.filter((p) => p !== parca) : [...k, parca]))
-      setMesaj(null)
+      const k = kapaliRef.current
+      const ad = parcaAdlariRef.current[parca] || 'Yol'
+      if (k.includes(parca)) kapaliDegistir(k.filter((p) => p !== parca), `${ad} açıldı`)
+      else kapaliDegistir([...k, parca], `${ad} kapatıldı`)
     } catch (e) { setMesaj({ tur: 'hata', metin: e.message }) }
-  }, [mod])
+  }, [mod, kapaliDegistir])
+
+  const parcalariKapat = (parcalar, metin) =>
+    kapaliDegistir(Array.from(new Set([...kapaliRef.current, ...parcalar])), metin)
 
   const onYolAra = async (ad) => {
     try {
       const { parcalar } = await api.yolAra(ad)
-      setKapali((k) => Array.from(new Set([...k, ...parcalar])))
-      setMesaj({ tur: 'basari', metin: `${parcalar.length} yol parçası kapatıldı.` })
+      parcalariKapat(parcalar, `${ad} kapatıldı (${parcalar.length} parça)`)
     } catch (e) { setMesaj({ tur: 'hata', metin: e.message }) }
+  }
+
+  const onHazir = async (id) => {
+    try {
+      if (id === 'bagdat') return onYolAra('Bağdat Caddesi')
+      const n = id === 'kritik3' ? 3 : 10
+      const k = await api.kritik(n)
+      parcalariKapat(k.yollar.flatMap((y) => y.parcalar), `En kritik ${n} yol kapatıldı`)
+    } catch (e) { setMesaj({ tur: 'hata', metin: e.message }) }
+  }
+
+  const onCanliYenile = async () => {
+    setCanliYenileniyor(true)
+    try { setCanliDurum(await api.canliYenile()); setCanliSurum((x) => x + 1) } catch (e) { setMesaj({ tur: 'hata', metin: e.message }) } finally { setCanliYenileniyor(false) }
+  }
+
+  const onAdresSec = (a) => {
+    setOdak([a.lat, a.lng])
+    setMod('tahliye')
+    setTahliyeNokta({ lat: a.lat, lng: a.lng })
+  }
+
+  const hosgeldinKapat = () => {
+    setHosgeldin(false)
+    try { localStorage.setItem(HOSGELDIN_ANAHTARI, '1') } catch (e) { /* tarayıcı izin vermiyor */ }
   }
 
   // ---------------------------------------------------------------- ekran
@@ -111,8 +181,8 @@ export default function App() {
   const o = senaryo?.ozet
   const nf = o?.nufus
   const ozet = [
-    ['İlçe', bilgi.ilce], ['Saat', `${String(saat).padStart(2, '0')}:00`],
-    ['Trafik verisi', bilgi.trafik.kaynak === 'İBB' ? 'İBB saatlik verisi' : 'Varsayımsal saat profili'],
+    ['İlçe', bilgi.ilce], ['Saat', saatYazi],
+    ['Trafik verisi', canli ? 'Canlı trafik ölçümü' : bilgi.trafik.kaynak === 'İBB' ? 'Geçmiş saatlik trafik ortalaması' : 'Varsayımsal saat profili'],
     ['Nüfus dağılımı', bilgi.nufus.var ? bilgi.nufus.yontem : 'Yok'],
     ['Hastane sayısı', bilgi.hastaneler.length], ['Kapalı yol parçası', kapali.length],
     ...(o ? [['Hastaneye ort. süre (dk)', o.ortalama_sure_sonra_dk], ['Süresi uzayan kavşak', o.etkilenen_kavsak],
@@ -135,58 +205,79 @@ export default function App() {
     '24 saat': saatlikSonuc,
   }
 
+  const tumunuAc = () => kapaliDegistir([], 'Tüm yollar açıldı')
+
   return (
-    <div className="duzen">
-      <Kenar
-        bilgi={bilgi} saat={saat} setSaat={setSaat} mod={mod} setMod={setMod} kapali={kapali}
-        onYolAra={onYolAra} onTumunuAc={() => { setKapali([]); setMesaj(null) }}
-        kritikGoster={kritikGoster} setKritikGoster={setKritikGoster} kritikAdet={kritikAdet} setKritikAdet={setKritikAdet}
-        mahalleGoster={mahalleGoster} setMahalleGoster={setMahalleGoster} mesaj={mesaj}
-      />
-      <main className="icerik">
-        <p className="baslik-not">
-          {bilgi.ilce} · {bilgi.hastaneler.length} hastane · saat {String(saat).padStart(2, '0')}:00 ·
-          {kapali.length ? ` ${kapali.length} yol parçası kapalı` : ' normal durum'}
-        </p>
-        <Gostergeler senaryo={senaryo} />
+    <div className="uygulama">
+      <UstPanel bilgi={bilgi} sayfa={sayfa} setSayfa={setSayfa} saatYazi={saatYazi} canli={canli} kapaliSayisi={kapali.length}
+        hesaplaniyor={hesaplaniyor} onTumunuAc={tumunuAc} />
+      <div className="govde">
+        <aside className="panel">
+          {sayfa === 'senaryo' && (
+            <SenaryoPaneli
+              bilgi={bilgi} saat={saat} setSaat={setSaat}
+              canli={canli} setCanli={setCanli} canliDurum={canliDurum} canliYenileniyor={canliYenileniyor} onCanliYenile={onCanliYenile}
+              kapali={kapali} parcaAdlari={parcaAdlari} onYolAra={onYolAra} onTumunuAc={tumunuAc} onHazir={onHazir}
+              onGrupAc={(ps) => kapaliDegistir(kapali.filter((p) => !ps.includes(p)), `${parcaAdlari[ps[0]] || 'Yol'} açıldı`)}
+              onAdresSec={onAdresSec} mesaj={mesaj}
+              kritikGoster={kritikGoster} setKritikGoster={setKritikGoster} kritikAdet={kritikAdet} setKritikAdet={setKritikAdet}
+              mahalleGoster={mahalleGoster} setMahalleGoster={setMahalleGoster}
+              riskGoster={riskGoster} setRiskGoster={setRiskGoster}
+              senaryo={senaryo} tahliye={tahliye} mod={mod}
+              onTahliyeTemizle={() => { setTahliyeNokta(null); setTahliye(null) }}
+            />
+          )}
+          {sayfa === 'planlama' && (
+            <div className="panel-icerik">
+              <PlanlamaSekmeleri
+                kapali={kapali} saat={etkinSaat} nufusVar={bilgi.nufus.var}
+                toplanmaSonuc={toplanmaSonuc} setToplanmaSonuc={setToplanmaSonuc}
+                hastaneSonuc={hastaneSonuc} setHastaneSonuc={setHastaneSonuc}
+                afetSonuc={afetSonuc} setAfetSonuc={setAfetSonuc} riskGoster={riskGoster} setRiskGoster={setRiskGoster}
+                oneriSonuc={oneriSonuc} setOneriSonuc={setOneriSonuc}
+              />
+            </div>
+          )}
+          {sayfa === 'analiz' && (
+            <div className="panel-icerik">
+              <KritikYollar kritik={kritik} />
+              <Simulasyon saat={etkinSaat} nufusVar={bilgi.nufus.var} sonuc={simSonuc} setSonuc={setSimSonuc} />
+              <Saatlik kapali={kapali} saat={saat} sonuc={saatlikSonuc} setSonuc={setSaatlikSonuc} />
+            </div>
+          )}
+          {sayfa === 'rapor' && (
+            <div className="panel-icerik">
+              <section className="kart">
+                <h2>Senaryo özeti</h2>
+                <Tablo satirlar={ozet.map(([Bilgi, Değer]) => ({ Bilgi, Değer }))} />
+                <p className="not">Rapora eklenecek tablolar: {Object.entries(sayfalar).filter(([, v]) => v && v.length).map(([k]) => k).join(', ') || 'henüz yok'}.
+                  Diğer sekmelerde çalıştırdığınız analizler de rapora girer.</p>
+              </section>
+              <RaporButonu ozet={ozet} sayfalar={sayfalar} dosyaAdi={`planlama_raporu_${canli ? 'canli' : `${String(saat).padStart(2, '0')}00`}.xlsx`} />
+            </div>
+          )}
+          {sayfa === 'yardim' && <YardimPaneli bilgi={bilgi} />}
+        </aside>
 
-        {mod === 'tahliye' && !tahliye && <p className="mesaj bilgi">Haritada tahliye başlangıç noktasına tıklayın.</p>}
-        {tahliye?.rotalar?.length > 0 && (
-          <p className="mesaj bilgi">
-            Tahliye: {tahliye.rotalar.map((r, i) => `${['En iyi rota', '1. alternatif', '2. alternatif'][i]}: ${sayi(r.dakika, 1)} dk → ${r.hedef}`).join(' · ')}
-            {' '}<button className="baglanti" onClick={() => { setTahliyeNokta(null); setTahliye(null) }}>temizle</button>
-          </p>
-        )}
-        {tahliye && !tahliye.rotalar?.length && <p className="mesaj hata">Bu noktadan hiçbir toplanma alanına ulaşılamıyor.</p>}
-
-        <Harita
-          bilgi={bilgi} yollar={yollar} mahalleler={mahalleGoster ? mahalleler : null}
-          parcaSure={senaryo?.parca_sure} kapali={kapali} kritikSet={kritikSet}
-          riskler={riskGoster ? riskler : null} tahliye={tahliye}
-          toplanmaSonuc={toplanmaSonuc} hastaneSonuc={hastaneSonuc} oneriler={oneriSonuc} onTik={onTik}
-        />
-
-        {senaryo?.mahalleler?.length > 0 && (
-          <section className="kart">
-            <h2>Mahallelere göre hastaneye erişim</h2>
-            <p className="not">Saat {String(saat).padStart(2, '0')}:00 için nüfus ağırlıklı süreler. Nüfus dağılımı: {bilgi.nufus.yontem}.</p>
-            <Tablo satirlar={senaryo.mahalleler}
-              gizle={kapali.length ? [] : ['Senaryoda (dk)', 'Fark (dk)', 'Süresi uzayan nüfus', 'Hastaneden kopan nüfus']} />
-          </section>
-        )}
-
-        <AfadSekmeleri
-          kapali={kapali} saat={saat} nufusVar={bilgi.nufus.var}
-          toplanmaSonuc={toplanmaSonuc} setToplanmaSonuc={setToplanmaSonuc}
-          hastaneSonuc={hastaneSonuc} setHastaneSonuc={setHastaneSonuc}
-          afetSonuc={afetSonuc} setAfetSonuc={setAfetSonuc} riskGoster={riskGoster} setRiskGoster={setRiskGoster}
-          oneriSonuc={oneriSonuc} setOneriSonuc={setOneriSonuc}
-        />
-        <KritikYollar kritik={kritik} />
-        <Simulasyon saat={saat} nufusVar={bilgi.nufus.var} sonuc={simSonuc} setSonuc={setSimSonuc} />
-        <Saatlik kapali={kapali} saat={saat} sonuc={saatlikSonuc} setSonuc={setSaatlikSonuc} />
-        <RaporButonu ozet={ozet} sayfalar={sayfalar} dosyaAdi={`afad_raporu_${String(saat).padStart(2, '0')}00.xlsx`} />
-      </main>
+        <main className="harita-alani">
+          <div className="harita-ust">
+            <Gostergeler senaryo={senaryo} />
+          </div>
+          <div className="mod-secici" role="group" aria-label="Haritaya tıklayınca">
+            <button className={mod === 'kapat' ? 'aktif' : ''} onClick={() => setMod('kapat')}>⛔ Yol kapat / aç</button>
+            <button className={mod === 'tahliye' ? 'aktif' : ''} onClick={() => setMod('tahliye')}>⚑ Tahliye</button>
+          </div>
+          <Harita
+            bilgi={bilgi} yollar={yollar} mahalleler={mahalleGoster ? mahalleler : null}
+            parcaSure={senaryo?.parca_sure} kapali={kapali} kritikSet={kritikSet}
+            riskler={riskGoster ? riskler : null} tahliye={tahliye}
+            toplanmaSonuc={toplanmaSonuc} hastaneSonuc={hastaneSonuc} oneriler={oneriSonuc} onTik={onTik}
+            odak={odak} canliOlcumler={canli ? canliDurum?.olcumler : null}
+          />
+          {bildirim && <Bildirim key={bildirim.zaman} {...bildirim} onKapat={() => setBildirim(null)} />}
+          {hosgeldin && <HosGeldin onKapat={hosgeldinKapat} onYardim={() => { hosgeldinKapat(); setSayfa('yardim') }} />}
+        </main>
+      </div>
     </div>
   )
 }
