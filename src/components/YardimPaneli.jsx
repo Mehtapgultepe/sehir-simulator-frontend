@@ -18,7 +18,7 @@ export default function YardimPaneli({ bilgi }) {
           <li><b>Tahliye:</b> haritanın sağ üstünden Tahliye modunu seçip bir noktaya tıklayın.</li>
           <li><b>Afet planlama araçları:</b> toplanma alanı (büyüklükler düzenlenebilir) ve hastane kapasitesi, afet sonrası yol kapanması, yeni tesis yeri önerisi.</li>
           <li><b>Analizler:</b> kritik yollar, dayanıklılık eğrisi, 24 saatlik erişim.</li>
-          <li><b>Rapor:</b> ekrandaki tüm tabloları Excel olarak indirin.</li>
+          <li><b>Rapor:</b> ekrandaki tüm tabloları Excel olarak indirin. Tahliye rotası seçiliyse rotalar da (süre, uzunluk, rota noktaları) eklenir.</li>
         </ol>
       </div>
       <div className="bolum">

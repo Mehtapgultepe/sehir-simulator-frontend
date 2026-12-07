@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api'
 import { mesafe } from './bicim'
+
+// [[enlem, boylam], ...] çizgisinin uzunluğu (m)
+const rotaUzunlugu = (k) => k.slice(1).reduce((t, [y2, x2], i) => {
+  const [y1, x1] = k[i]
+  const kx = 111320 * Math.cos(((y1 + y2) / 2) * Math.PI / 180)
+  return t + Math.hypot((x2 - x1) * kx, (y2 - y1) * 110540)
+}, 0)
 import PlanlamaSekmeleri from './components/PlanlamaSekmeleri'
 import { KritikYollar, Saatlik, Simulasyon } from './components/Analizler'
 import Gostergeler from './components/Gostergeler'
@@ -269,6 +276,15 @@ export default function App() {
     'Kritik yollar': kritik?.yollar,
     'Dayanıklılık eğrisi': simSonuc,
     '24 saat': saatlikSonuc,
+    'Tahliye rotaları': tahliye?.rotalar?.map((r, i) => {
+      const k = r.koordinatlar || []
+      return {
+        Sıra: i + 1, Hedef: r.hedef, 'Süre (dk)': r.dakika, 'Uzunluk (km)': Math.round(rotaUzunlugu(k) / 100) / 10,
+        'Başlangıç enlem': k[0]?.[0], 'Başlangıç boylam': k[0]?.[1],
+        'Varış enlem': k[k.length - 1]?.[0], 'Varış boylam': k[k.length - 1]?.[1],
+        'Rota noktaları': k.map(([y, x]) => `${y},${x}`).join(' '),
+      }
+    }),
   }
 
   const tumunuAc = () => kapaliDegistir([], 'Tüm yollar açıldı')
