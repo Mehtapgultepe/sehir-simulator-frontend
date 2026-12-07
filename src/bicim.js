@@ -22,3 +22,6 @@ export function dolulukRengi(d) {
 }
 
 export const SIZLI = new Set(['dugum', 'konum', 'parcalar'])
+
+// 850 → "850 m", 1840 → "1,8 km"
+export const mesafe = (m) => (m >= 1000 ? `${sayi(m / 1000, 1)} km` : `${Math.round(m)} m`)

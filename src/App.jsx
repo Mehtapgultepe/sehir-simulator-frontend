@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api'
+import { mesafe } from './bicim'
 import PlanlamaSekmeleri from './components/PlanlamaSekmeleri'
 import { KritikYollar, Saatlik, Simulasyon } from './components/Analizler'
 import Gostergeler from './components/Gostergeler'
@@ -28,6 +29,9 @@ export default function App() {
   const [saat, setSaat] = useState(8)
   const [kapali, setKapali] = useState([])
   const [mod, setMod] = useState('kapat')
+  const [bolumBas, setBolumBas] = useState(null)      // "Bölüm" modunda ilk tıklanan nokta
+  const [yaricap, setYaricap] = useState(150)          // "Çevre" modunda kapatılacak yarıçap (m)
+  const [alanIzleri, setAlanIzleri] = useState([])     // kapatılan çevreler (haritada daire)
   const [sayfa, setSayfa] = useState('senaryo')
   const [hesaplaniyor, setHesaplaniyor] = useState(false)
   const [senaryo, setSenaryo] = useState(null)
@@ -121,6 +125,12 @@ export default function App() {
   const parcaAdlariRef = useRef([])
   parcaAdlariRef.current = parcaAdlari
 
+  // Kapatılan çevreler: parçaları hâlâ kapalı olanlar haritada daire olarak görünür
+  const gorunenAlanlar = useMemo(() => {
+    const k = new Set(kapali)
+    return alanIzleri.filter((a) => a.parcalar.every((p) => k.has(p)))
+  }, [alanIzleri, kapali])
+
   const kritikSet = useMemo(() => (kritikGoster && kritik?.var
     ? new Set(kritik.yollar.flatMap((y) => y.parcalar)) : null), [kritikGoster, kritik])
 
@@ -133,10 +143,25 @@ export default function App() {
     setBildirim({ metin, geriAl: () => { setKapali(onceki); setBildirim(null) }, zaman: Date.now() })
   }, [])
 
+  useEffect(() => { setBolumBas(null) }, [mod])
+
   const onTik = useCallback(async ({ lat, lng }) => {
     try {
       if (mod === 'tahliye') {
         setTahliyeNokta({ lat, lng })
+        return
+      }
+      if (mod === 'bolum') {
+        if (!bolumBas) { setBolumBas({ lat, lng }); return }
+        setBolumBas(null)
+        const r = await api.yolBolumuNokta({ lat: bolumBas.lat, lon: bolumBas.lng }, { lat, lon: lng })
+        parcalariKapat(r.parcalar, `${r.ad}: bölüm kapatıldı (${mesafe(r.uzunluk_m)}, ${r.parcalar.length} parça)`)
+        return
+      }
+      if (mod === 'alan') {
+        const r = await api.alanKapat(lat, lng, yaricap)
+        parcalariKapat(r.parcalar, `${r.yaricap_m} m çevre kapatıldı: ${r.parcalar.length} parça, ${r.yollar.length} yol`)
+        setAlanIzleri((a) => [...a, { merkez: [lat, lng], r: r.yaricap_m, parcalar: r.parcalar }])
         return
       }
       const { parca } = await api.enYakinYol(lat, lng)
@@ -145,7 +170,7 @@ export default function App() {
       if (k.includes(parca)) kapaliDegistir(k.filter((p) => p !== parca), `${ad} açıldı`)
       else kapaliDegistir([...k, parca], `${ad} kapatıldı`)
     } catch (e) { setMesaj({ tur: 'hata', metin: e.message }) }
-  }, [mod, kapaliDegistir])
+  }, [mod, kapaliDegistir, bolumBas, yaricap])
 
   const parcalariKapat = (parcalar, metin) =>
     kapaliDegistir(Array.from(new Set([...kapaliRef.current, ...parcalar])), metin)
@@ -154,6 +179,13 @@ export default function App() {
     setCanli(false); setSaat(r.saat)
     kapaliDegistir(r.kapali, `“${r.ad}” senaryosu açıldı`)
     setTahliyeNokta(null); setTahliye(null)
+  }
+
+  const onYolBolumu = async (ad, bas, bit) => {
+    try {
+      const r = await api.yolBolumu(ad, bas, bit)
+      parcalariKapat(r.parcalar, `${ad}: ${bas} – ${bit} arası kapatıldı (${mesafe(r.uzunluk_m)}, ${r.parcalar.length} parça)`)
+    } catch (e) { setMesaj({ tur: 'hata', metin: e.message }) }
   }
 
   const onYolAra = async (ad) => {
@@ -251,7 +283,7 @@ export default function App() {
             <SenaryoPaneli
               bilgi={bilgi} saat={saat} setSaat={setSaat}
               canli={canli} setCanli={setCanli} canliDurum={canliDurum} canliYenileniyor={canliYenileniyor} onCanliYenile={onCanliYenile}
-              kapali={kapali} parcaAdlari={parcaAdlari} onYolAra={onYolAra} onTumunuAc={tumunuAc} onHazir={onHazir}
+              kapali={kapali} parcaAdlari={parcaAdlari} onYolAra={onYolAra} onYolBolumu={onYolBolumu} onTumunuAc={tumunuAc} onHazir={onHazir}
               onGrupAc={(ps) => kapaliDegistir(kapali.filter((p) => !ps.includes(p)), `${parcaAdlari[ps[0]] || 'Yol'} açıldı`)}
               onAdresSec={onAdresSec} mesaj={mesaj} onSenaryoAc={onSenaryoAc}
               kritikGoster={kritikGoster} setKritikGoster={setKritikGoster} kritikAdet={kritikAdet} setKritikAdet={setKritikAdet}
@@ -297,9 +329,30 @@ export default function App() {
           <div className="harita-ust">
             <Gostergeler senaryo={senaryo} />
           </div>
-          <div className="mod-secici" role="group" aria-label="Haritaya tıklayınca">
-            <button className={mod === 'kapat' ? 'aktif' : ''} onClick={() => setMod('kapat')}>⛔ Yol kapat / aç</button>
-            <button className={mod === 'tahliye' ? 'aktif' : ''} onClick={() => setMod('tahliye')}>⚑ Tahliye</button>
+          <div className="mod-kutu">
+            <div className="mod-secici" role="group" aria-label="Haritaya tıklayınca">
+              <button className={mod === 'kapat' ? 'aktif' : ''} onClick={() => setMod('kapat')}
+                title="Tıklanan parçayı (iki kavşak arası) kapatır ya da açar">⛔ Parça kapat / aç</button>
+              <button className={mod === 'bolum' ? 'aktif' : ''} onClick={() => setMod('bolum')}
+                title="Aynı yol üzerinde iki noktaya tıklayın: aradaki bölüm kapanır">↔ Bölüm</button>
+              <button className={mod === 'alan' ? 'aktif' : ''} onClick={() => setMod('alan')}
+                title="Bir noktanın çevresindeki tüm yolları kapatır (enkaz, kaza)">◎ Çevre</button>
+              <button className={mod === 'tahliye' ? 'aktif' : ''} onClick={() => setMod('tahliye')}>⚑ Tahliye</button>
+            </div>
+            {mod === 'bolum' && (
+              <div className="mod-ipucu">
+                {bolumBas ? <><b>2/2</b> Bölümün bitişine, aynı yol üzerinde tıklayın.</> : <><b>1/2</b> Kapatılacak bölümün başlangıcına tıklayın.</>}
+                {bolumBas && <button className="baglanti" onClick={() => setBolumBas(null)}>İptal</button>}
+              </div>
+            )}
+            {mod === 'alan' && (
+              <div className="mod-ipucu">
+                Enkaz, kaza ya da çökme noktasına tıklayın; çevresindeki tüm yollar kapanır.
+                <select value={yaricap} onChange={(e) => setYaricap(Number(e.target.value))} aria-label="Yarıçap">
+                  {[50, 100, 150, 250, 500].map((r) => <option key={r} value={r}>{r} m</option>)}
+                </select>
+              </div>
+            )}
           </div>
           <Harita
             bilgi={bilgi} yollar={yollar} mahalleler={mahalleGoster ? mahalleler : null}
@@ -307,6 +360,7 @@ export default function App() {
             riskler={riskGoster ? riskler : null} tahliye={tahliye}
             toplanmaSonuc={toplanmaSonuc} hastaneSonuc={hastaneSonuc} oneriler={oneriSonuc} onTik={onTik}
             odak={odak} canliOlcumler={canli ? canliDurum?.olcumler : null}
+            bolumBas={bolumBas} alanlar={gorunenAlanlar}
           />
           {bildirim && <Bildirim key={bildirim.zaman} {...bildirim} onKapat={() => setBildirim(null)} />}
           {hosgeldin && <HosGeldin onKapat={hosgeldinKapat} onYardim={() => { hosgeldinKapat(); setSayfa('yardim') }} />}

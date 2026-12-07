@@ -13,6 +13,7 @@ export default function YardimPaneli({ bilgi }) {
         <h3>Nasıl kullanılır?</h3>
         <ol className="yardim-listesi">
           <li><b>Senaryo:</b> saati seçin, haritada yollara tıklayarak kapatın. Üstteki kartlar ve mahalle tablosu anında değişir.</li>
+          <li><b>Kısmi kapatma:</b> tıklama yalnızca o parçayı (iki kavşak arası) kapatır. Bir caddenin iki sokak arasını ad ile ya da haritada <b>↔ Bölüm</b> ile, bir noktanın çevresini <b>◎ Çevre</b> ile kapatın.</li>
           <li><b>Senaryo kaydetme:</b> kapalı yolları ve saati bir adla kaydedin; listeden tek tıkla yeniden açın.</li>
           <li><b>Tahliye:</b> haritanın sağ üstünden Tahliye modunu seçip bir noktaya tıklayın.</li>
           <li><b>Afet planlama araçları:</b> toplanma alanı (büyüklükler düzenlenebilir) ve hastane kapasitesi, afet sonrası yol kapanması, yeni tesis yeri önerisi.</li>

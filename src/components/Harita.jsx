@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import L from 'leaflet'
 import {
-  CircleMarker, GeoJSON, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap, useMapEvents,
+  Circle, CircleMarker, GeoJSON, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap, useMapEvents,
 } from 'react-leaflet'
 import { ROTA_RENKLERI, dolulukRengi, sayi, sureRengi } from '../bicim'
 
@@ -26,7 +26,7 @@ function Tiklama({ onTik }) {
 
 export default function Harita({
   bilgi, yollar, mahalleler, parcaSure, kapali, kritikSet, riskler,
-  tahliye, toplanmaSonuc, hastaneSonuc, oneriler, onTik, odak, canliOlcumler,
+  tahliye, toplanmaSonuc, hastaneSonuc, oneriler, onTik, odak, canliOlcumler, bolumBas, alanlar,
 }) {
   const renderer = useMemo(() => L.canvas({ tolerance: 4 }), [])
   const kapaliSet = useMemo(() => new Set(kapali), [kapali])
@@ -111,6 +111,16 @@ export default function Harita({
           </CircleMarker>
         ))}
         <Odak odak={odak} />
+        {(alanlar || []).map((a, i) => (
+          <Circle key={`a${i}`} center={a.merkez} radius={a.r} interactive={false}
+            pathOptions={{ color: '#111111', weight: 1.5, dashArray: '5 5', fillColor: '#111111', fillOpacity: 0.06 }} />
+        ))}
+        {bolumBas && (
+          <CircleMarker center={[bolumBas.lat, bolumBas.lng]} radius={7} interactive={false}
+            pathOptions={{ color: '#fff', weight: 2, fillColor: '#b4501a', fillOpacity: 1 }}>
+            <Tooltip permanent direction="top" offset={[0, -8]}>Başlangıç</Tooltip>
+          </CircleMarker>
+        )}
         <Tiklama onTik={onTik} />
       </MapContainer>
 

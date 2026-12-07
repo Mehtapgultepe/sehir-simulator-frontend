@@ -177,10 +177,22 @@ summary { cursor: pointer; font-weight: 600; font-size: 14px; }
   display: inline-block; pointer-events: auto; background: #fffffcee; padding: 4px 10px; border-radius: 6px;
   margin-top: 8px; box-shadow: 0 1px 4px #0002;
 }
-.mod-secici {
-  position: absolute; top: 12px; right: 12px; z-index: 600; display: flex; background: #fff; border-radius: 8px;
-  box-shadow: 0 2px 8px #0003; overflow: hidden;
+.mod-kutu {
+  position: absolute; top: 106px; right: 12px; z-index: 600; display: flex; flex-direction: column;
+  align-items: flex-end; gap: 6px; max-width: 420px;
 }
+.mod-secici { display: flex; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px #0003; overflow: hidden; }
+.mod-ipucu {
+  background: #fff; border-radius: 8px; box-shadow: 0 2px 8px #0003; padding: 8px 10px; font-size: 13px;
+  line-height: 1.4; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.mod-ipucu select { width: auto; padding: 4px 6px; }
+.mod-ipucu .baglanti { margin: 0; }
+.kapsam { margin: 2px 0 8px; }
+.bolum-secim { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 8px; }
+.bolum-secim label { font-size: 12.5px; color: var(--soluk); display: flex; flex-direction: column; gap: 3px; }
+.bolum-secim select { padding: 6px 7px; }
+.bolum-secim button { grid-column: 1 / -1; margin: 0; }
 .mod-secici button { background: #fff; color: var(--koyu); border-radius: 0; margin: 0; padding: 9px 12px; font-size: 13px; }
 .mod-secici button.aktif { background: var(--koyu); color: #fff; }
 
@@ -189,6 +201,7 @@ summary { cursor: pointer; font-weight: 600; font-size: 14px; }
   .marka-alt { display: none; }
   .panel { width: 380px; }
   .harita-ust { right: 12px; top: 60px; }
+  .mod-kutu { top: 12px; }
   .harita-ust .gostergeler { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 800px) {
