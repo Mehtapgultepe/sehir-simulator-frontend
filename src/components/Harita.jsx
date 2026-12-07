@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import L from 'leaflet'
 import {
   Circle, CircleMarker, GeoJSON, MapContainer, Marker, Polyline, TileLayer, Tooltip, useMap, useMapEvents,
@@ -28,6 +28,8 @@ export default function Harita({
   bilgi, yollar, mahalleler, parcaSure, kapali, kritikSet, riskler,
   tahliye, toplanmaSonuc, hastaneSonuc, oneriler, onTik, odak, canliOlcumler, bolumBas, alanlar,
 }) {
+  // Lejant geniş ekranda açık, telefonda kapalı başlar (haritayı kapatmasın)
+  const [lejantAcik, setLejantAcik] = useState(() => !window.matchMedia('(max-width: 900px)').matches)
   const renderer = useMemo(() => L.canvas({ tolerance: 4 }), [])
   const kapaliSet = useMemo(() => new Set(kapali), [kapali])
   const araliklar = bilgi.sure_araliklari
@@ -124,8 +126,8 @@ export default function Harita({
         <Tiklama onTik={onTik} />
       </MapContainer>
 
-      <div className="lejant">
-        <b>Hastaneye erişim</b>
+      <details className="lejant" open={lejantAcik} onToggle={(e) => setLejantAcik(e.currentTarget.open)}>
+        <summary>Hastaneye erişim</summary>
         {araliklar.map((s, i) => (
           <div key={s}><span style={{ color: sureRenginiAl(i) }}>■</span> {i ? araliklar[i - 1] : 0}–{s} dk</div>
         ))}
@@ -135,7 +137,7 @@ export default function Harita({
         {kritikSet && kritikSet.size > 0 && <div><span style={{ color: '#2166ac' }}>■</span> Kritik yol</div>}
         {riskler && <div><span style={{ color: '#b2182b' }}>■</span> Enkaz riski</div>}
         {canliOlcumler && <div><span style={{ color: '#fdae61' }}>●</span> Canlı ölçüm noktası</div>}
-      </div>
+      </details>
     </div>
   )
 }

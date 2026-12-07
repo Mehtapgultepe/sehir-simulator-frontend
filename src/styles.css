@@ -61,9 +61,12 @@ button.baglanti { background: none; color: var(--mavi); padding: 0; text-decorat
 .harita-kutu { position: absolute; inset: 0; }
 .harita { height: 100%; width: 100%; }
 .lejant {
-  position: absolute; left: 12px; bottom: 12px; z-index: 500; background: #fff; padding: 10px 12px;
-  border-radius: 6px; font-size: 12.5px; box-shadow: 0 1px 4px #0003; line-height: 1.55;
+  position: absolute; left: 10px; bottom: 22px; z-index: 500; background: #fff; padding: 6px 12px;
+  border-radius: 6px; font-size: 12.5px; box-shadow: 0 1px 4px #0003; line-height: 1.55; margin: 0;
+  max-height: calc(100% - 100px); overflow-y: auto;
 }
+.lejant summary { font-size: 12.5px; padding: 2px 0; }
+.lejant[open] summary { margin-bottom: 2px; }
 .ikon { display: flex; align-items: center; justify-content: center; font-weight: 700; }
 .ikon-hastane { background: #d73027; color: #fff; border-radius: 50%; border: 2px solid #fff; font-size: 16px; box-shadow: 0 0 2px #0008; }
 .ikon-yildiz { color: #7b3294; font-size: 26px; text-shadow: 0 0 3px #fff; }
@@ -110,7 +113,7 @@ summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 /* ------------------------------------------------------------ üst panel */
 .ust-panel {
   height: 60px; flex-shrink: 0; display: flex; align-items: center; gap: 24px; padding: 0 18px;
-  background: var(--koyu); color: #f6f4ef; box-shadow: 0 1px 4px #0004; z-index: 1000;
+  background: var(--koyu); color: #f6f4ef; box-shadow: 0 1px 4px #0004; z-index: 1100;
 }
 .marka { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .marka-ad { font-weight: 700; font-size: 15.5px; white-space: nowrap; }
@@ -168,49 +171,96 @@ summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 .panel .kart { padding: 14px; }
 .panel .iki-kolon { grid-template-columns: 1fr; gap: 10px; }
 
-/* ------------------------------------------------------------ harita üstü */
-.harita-ust { position: absolute; top: 12px; left: 56px; right: 250px; z-index: 600; pointer-events: none; }
-.harita-ust .gostergeler { margin: 0; }
-.harita-ust .gosterge { pointer-events: auto; box-shadow: 0 2px 8px #0002; padding: 10px 12px; }
+/* ------------------------------------------------------------ harita alanı
+   Göstergeler ve araç çubuğu haritanın ÜSTÜNDE ayrı şeritlerdir (haritanın içine binmez);
+   haritanın içinde yalnızca lejant (sol alt) ve bildirim (sağ alt) vardır. */
+.harita-alani { display: flex; flex-direction: column; }
+.harita-ust { flex-shrink: 0; padding: 10px 12px 0; }
+.harita-ust .gostergeler { margin: 0; gap: 10px; }
+.harita-ust .gosterge { padding: 9px 12px; }
 .harita-ust .g-deger { font-size: 22px; }
-.harita-ust .not {
-  display: inline-block; pointer-events: auto; background: #fffffcee; padding: 4px 10px; border-radius: 6px;
-  margin-top: 8px; box-shadow: 0 1px 4px #0002;
-}
-.mod-kutu {
-  position: absolute; top: 106px; right: 12px; z-index: 600; display: flex; flex-direction: column;
-  align-items: flex-end; gap: 6px; max-width: 420px;
-}
-.mod-secici { display: flex; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px #0003; overflow: hidden; }
+.harita-ust .not { margin: 6px 2px 0; }
+.arac-cubugu { flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px; }
+.harita-sahne { flex: 1; position: relative; min-height: 0; border-top: 1px solid var(--cizgi); }
+.mod-secici { display: flex; background: #fff; border: 1px solid var(--cizgi); border-radius: 8px; overflow: hidden; flex-shrink: 0; }
+.mod-secici button { background: #fff; color: var(--koyu); border-radius: 0; margin: 0; padding: 8px 12px; font-size: 13px; white-space: nowrap; }
+.mod-secici button + button { border-left: 1px solid var(--cizgi); }
+.mod-secici button.aktif { background: var(--koyu); color: #fff; }
 .mod-ipucu {
-  background: #fff; border-radius: 8px; box-shadow: 0 2px 8px #0003; padding: 8px 10px; font-size: 13px;
-  line-height: 1.4; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  flex: 1 1 260px; min-width: 0; background: #fff; border: 1px solid var(--cizgi); border-radius: 8px; padding: 6px 10px;
+  font-size: 13px; line-height: 1.4; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
 }
+.mod-ipucu > span { flex: 1 1 180px; }
 .mod-ipucu select { width: auto; padding: 4px 6px; }
-.mod-ipucu .baglanti { margin: 0; }
+.mod-ipucu button { margin: 0; padding: 4px 10px; }
 .kapsam { margin: 2px 0 8px; }
 .bolum-secim { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 8px; }
-.bolum-secim label { font-size: 12.5px; color: var(--soluk); display: flex; flex-direction: column; gap: 3px; }
-.bolum-secim select { padding: 6px 7px; }
+.bolum-secim label { font-size: 12.5px; color: var(--soluk); display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.bolum-secim select { padding: 6px 7px; width: 100%; min-width: 0; }
 .bolum-secim button { grid-column: 1 / -1; margin: 0; }
-.mod-secici button { background: #fff; color: var(--koyu); border-radius: 0; margin: 0; padding: 9px 12px; font-size: 13px; }
-.mod-secici button.aktif { background: var(--koyu); color: #fff; }
 
-/* ------------------------------------------------------------ dar ekran */
-@media (max-width: 1100px) {
+/* ------------------------------------------------------------ ekran boyutları
+   > 1280: tek satır üst panel · 1101–1280: kısa marka · 901–1100 (tablet yatay): iki satırlı üst panel, dar panel
+   ≤ 900 (tablet dikey, telefon): sayfa aşağı kayar; harita üstte, panel altta · ≤ 600: telefon ayarları */
+.uzun { display: inline; }
+@media (max-width: 1280px) {
   .marka-alt { display: none; }
-  .panel { width: 380px; }
-  .harita-ust { right: 12px; top: 60px; }
-  .mod-kutu { top: 12px; }
+  .ust-panel { gap: 14px; }
+  .sekme-cubugu button { padding: 0 10px; }
+}
+@media (max-width: 1100px) {
+  .ust-panel { height: auto; flex-wrap: wrap; padding: 8px 14px 0; row-gap: 4px; }
+  .durum-alani { flex-wrap: wrap; justify-content: flex-end; }
+  .sekme-cubugu { order: 3; width: calc(100% + 28px); margin: 0 -14px; padding: 0 6px; height: 44px; overflow-x: auto; scrollbar-width: none; }
+  .sekme-cubugu::-webkit-scrollbar { display: none; }
+  .sekme-cubugu button { flex-shrink: 0; }
+  .panel { width: 360px; }
+}
+@media (max-width: 900px) {
+  .uygulama { height: auto; min-height: 100vh; overflow: visible; }
+  .govde { flex-direction: column; }
+  .harita-alani { order: 1; flex: none; }
+  .panel { order: 2; width: 100%; border-right: 0; border-top: 1px solid var(--cizgi); overflow: visible; }
+  .harita-sahne { flex: none; height: 62vh; height: 62svh; min-height: 300px; max-height: 640px; }
   .harita-ust .gostergeler { grid-template-columns: repeat(2, 1fr); }
 }
-@media (max-width: 800px) {
-  .uygulama { height: auto; overflow: visible; }
-  .ust-panel { height: auto; flex-wrap: wrap; padding: 8px 12px; gap: 8px; }
-  .sekme-cubugu { order: 3; width: 100%; overflow-x: auto; height: 40px; }
-  .govde { flex-direction: column-reverse; }
-  .panel { width: 100%; border-right: 0; }
-  .harita-alani { height: 70vh; }
+@media (max-width: 600px) {
+  .uzun { display: none; }
+  .ust-panel { padding: 8px 12px 0; }
+  .sekme-cubugu { width: calc(100% + 24px); margin: 0 -12px; }
+  .marka-ad { font-size: 15px; }
+  .hap { padding: 4px 8px; }
+  .harita-ust { padding: 8px 8px 0; }
+  .harita-ust .gostergeler { gap: 8px; }
+  .harita-ust .gosterge { padding: 8px 10px; }
+  .harita-ust .g-deger { font-size: 19px; }
+  .g-baslik { font-size: 12px; }
+  .arac-cubugu { padding: 8px; }
+  .mod-secici { width: 100%; }
+  .mod-secici button { flex: 1 1 0; padding: 8px 4px; text-align: center; }
+  .mod-ipucu { flex-basis: 100%; }
+  .panel-icerik { padding: 12px; }
+  .adim { padding: 12px; gap: 10px; }
+  .kart, .panel .kart { padding: 12px; }
+  .bolum-secim { grid-template-columns: 1fr; }
+  .satir { flex-wrap: wrap; }
+  .satir input { flex: 1 1 160px; }
+  .lejant { font-size: 12px; }
+}
+/* Dokunmatik ekranlar: düğmeler parmakla rahat basılacak büyüklükte (en az 40 px) */
+@media (pointer: coarse) {
+  button, select, input[type='text'], input[type='number'], summary { min-height: 40px; }
+  button.baglanti { min-height: 32px; }
+  .cip { padding: 2px 3px 2px 12px; }
+  .cip button, .hap-buton { min-width: 32px; min-height: 32px; width: 32px; height: 32px; font-size: 17px; }
+  .hap-buton { border-radius: 50%; }
+  .senaryo-listesi button { padding: 6px 12px; font-size: 13px; }
+  summary { display: flex; align-items: center; }
+  .lejant summary { min-height: 32px; }
+  .mod-ipucu button, .mod-ipucu select { min-height: 36px; }
+  .sekme-cubugu button { min-height: 0; }
+  input[type='checkbox'], input[type='radio'] { width: 20px; height: 20px; flex-shrink: 0; }
+  .secim label, label.kutu { min-height: 40px; }
 }
 
 /* panel içindeki alt sekmeler: 2x2 düğmeler */
@@ -235,13 +285,22 @@ summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 .adres-listesi li { padding: 4px 0; border-bottom: 1px solid #ece8df; }
 .adres-listesi button { text-align: left; }
 .bildirim {
-  position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 700; display: flex; align-items: center; gap: 12px;
+  position: absolute; right: 12px; bottom: 28px; max-width: min(520px, calc(100% - 190px)); z-index: 700; display: flex; align-items: center; gap: 12px;
   background: var(--koyu); color: #fff; padding: 10px 12px 10px 16px; border-radius: 10px; box-shadow: 0 4px 16px #0004; font-size: 14px;
 }
 .bildirim button { margin: 0; padding: 5px 10px; background: #f08a4b; color: var(--koyu); font-weight: 600; }
 .bildirim button.kapat { background: none; color: #b8c2cc; font-size: 18px; padding: 0 4px; }
-.hosgeldin-arka { position: absolute; inset: 0; z-index: 800; background: #17212b55; display: flex; align-items: center; justify-content: center; }
-.hosgeldin { background: var(--kart); border-radius: 14px; padding: 24px 26px; max-width: 460px; box-shadow: 0 10px 40px #0005; }
+.bildirim span { min-width: 0; }
+.bildirim button { flex-shrink: 0; }
+@media (max-width: 900px) {
+  /* telefonda lejant kapalı ve küçük; bildirim haritanın üst kısmında, yakınlaştırma düğmelerinin sağında */
+  .bildirim { top: 10px; bottom: auto; left: 56px; right: 10px; max-width: none; font-size: 13px; padding: 8px 8px 8px 12px; gap: 8px; }
+}
+.hosgeldin-arka { position: fixed; inset: 0; z-index: 2000; background: #17212b77; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.hosgeldin {
+  background: var(--kart); border-radius: 14px; padding: 24px 26px; width: 100%; max-width: 460px; max-height: calc(100vh - 32px);
+  overflow-y: auto; box-shadow: 0 10px 40px #0005;
+}
 .hosgeldin h2 { margin-top: 0; }
 .hosgeldin ol { padding-left: 20px; line-height: 1.6; font-size: 14px; }
 .hosgeldin .satir { gap: 8px; margin-top: 12px; }

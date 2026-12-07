@@ -18,7 +18,7 @@ export default function UstPanel({ bilgi, sayfa, setSayfa, saatYazi, canli, kapa
           <circle cx="21" cy="22" r="4" fill="#4a90d9" />
         </svg>
         <div>
-          <div className="marka-ad">Şehir Dayanıklılık Simülatörü</div>
+          <div className="marka-ad">Şehir Dayanıklılık<span className="uzun"> Simülatörü</span></div>
           <div className="marka-alt">{bilgi.ilce.split(',')[0]} · Afet planlaması için karar destek</div>
         </div>
       </div>
@@ -33,11 +33,11 @@ export default function UstPanel({ bilgi, sayfa, setSayfa, saatYazi, canli, kapa
         <span className={`hap ${canli ? 'canli' : ''}`}>{canli ? <span className="canli-nokta" /> : '🕒'} {saatYazi}</span>
         {kapaliSayisi > 0 ? (
           <span className="hap uyari">
-            {kapaliSayisi} yol parçası kapalı
-            <button className="hap-buton" onClick={onTumunuAc} title="Tüm yolları aç">×</button>
+            {kapaliSayisi}<span className="uzun"> yol parçası</span> kapalı
+            <button className="hap-buton" onClick={onTumunuAc} title="Tüm yolları aç" aria-label="Tüm yolları aç">×</button>
           </span>
         ) : <span className="hap iyi">Normal durum</span>}
-        {hesaplaniyor && <span className="hap"><span className="donen" /> hesaplanıyor</span>}
+        {hesaplaniyor && <span className="hap"><span className="donen" /><span className="uzun"> hesaplanıyor</span></span>}
       </div>
     </header>
   )

@@ -147,7 +147,7 @@ export default function SenaryoPaneli({
         <div className="adim-govde">
           <h3>Yolları kapatın</h3>
           <p className="not">Haritada bir yola tıklayınca yalnızca o parça (iki kavşak arası) kapanır; tekrar tıklayınca açılır.
-            Haritanın sağ üstünden <b>↔ Bölüm</b> ile iki nokta arasını, <b>◎ Çevre</b> ile bir noktanın çevresini kapatabilirsiniz.</p>
+            Haritanın üstündeki araç çubuğundan <b>↔ Bölüm</b> ile iki nokta arasını, <b>◎ Çevre</b> ile bir noktanın çevresini kapatabilirsiniz.</p>
           <div className="segment kapsam" role="group" aria-label="Ad ile kapatma">
             <button className={kapsam === 'tamami' ? 'aktif' : ''} onClick={() => { setKapsam('tamami'); setKesisen(null); setBolumHata(null) }}>Yolun tamamı</button>
             <button className={kapsam === 'bolum' ? 'aktif' : ''} onClick={() => setKapsam('bolum')}>İki sokak arası</button>
@@ -206,7 +206,7 @@ export default function SenaryoPaneli({
         <div className="adim-no">3</div>
         <div className="adim-govde">
           <h3>Tahliye rotası (isteğe bağlı)</h3>
-          <p className="not">Adres yazın ya da haritanın sağ üstünden <b>Tahliye</b> modunu seçip bir noktaya tıklayın.</p>
+          <p className="not">Adres yazın ya da haritanın üstündeki araç çubuğundan <b>⚑ Tahliye</b> modunu seçip bir noktaya tıklayın.</p>
           <form onSubmit={ara} className="satir">
             <input type="text" value={adres} placeholder="ör. Moda Caddesi 20" onChange={(e) => setAdres(e.target.value)} />
             <button type="submit">Ara</button>

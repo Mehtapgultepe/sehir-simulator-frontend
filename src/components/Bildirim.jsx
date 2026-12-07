@@ -25,7 +25,7 @@ export function HosGeldin({ onKapat, onYardim }) {
         <ol>
           <li><b>Haritada bir yola tıklayın:</b> yol kapanır, süreler anında yeniden hesaplanır.</li>
           <li><b>Üstteki kartlara bakın:</b> kaç kişinin etkilendiğini gösterir.</li>
-          <li><b>Hazır senaryoları deneyin:</b> soldaki panelde "En kritik 3 yol kapanırsa".</li>
+          <li><b>Hazır senaryoları deneyin:</b> Senaryo panelinde "En kritik 3 yol kapanırsa".</li>
         </ol>
         <p className="not">Renkler: yeşil yakın, kırmızı uzak, mor hastaneye ulaşılamıyor.</p>
         <div className="satir">

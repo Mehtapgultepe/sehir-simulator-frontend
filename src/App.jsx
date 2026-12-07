@@ -342,13 +342,14 @@ export default function App() {
         </aside>
 
         <main className="harita-alani">
+          {/* Göstergeler ve araç çubuğu haritanın üstünde ayrı şeritlerdir: hiçbir ekran boyutunda haritadaki öğelerle çakışmaz */}
           <div className="harita-ust">
             <Gostergeler senaryo={senaryo} />
           </div>
-          <div className="mod-kutu">
+          <div className="arac-cubugu">
             <div className="mod-secici" role="group" aria-label="Haritaya tıklayınca">
               <button className={mod === 'kapat' ? 'aktif' : ''} onClick={() => setMod('kapat')}
-                title="Tıklanan parçayı (iki kavşak arası) kapatır ya da açar">⛔ Parça kapat / aç</button>
+                title="Tıklanan parçayı (iki kavşak arası) kapatır ya da açar">⛔ Parça<span className="uzun"> kapat / aç</span></button>
               <button className={mod === 'bolum' ? 'aktif' : ''} onClick={() => setMod('bolum')}
                 title="Aynı yol üzerinde iki noktaya tıklayın: aradaki bölüm kapanır">↔ Bölüm</button>
               <button className={mod === 'alan' ? 'aktif' : ''} onClick={() => setMod('alan')}
@@ -357,28 +358,33 @@ export default function App() {
             </div>
             {mod === 'bolum' && (
               <div className="mod-ipucu">
-                {bolumBas ? <><b>2/2</b> Bölümün bitişine, aynı yol üzerinde tıklayın.</> : <><b>1/2</b> Kapatılacak bölümün başlangıcına tıklayın.</>}
-                {bolumBas && <button className="baglanti" onClick={() => setBolumBas(null)}>İptal</button>}
+                <span>{bolumBas ? <><b>2/2</b> Bölümün bitişine, aynı yol üzerinde tıklayın.</> : <><b>1/2</b> Kapatılacak bölümün başlangıcına tıklayın.</>}</span>
+                {bolumBas && <button className="ikincil" onClick={() => setBolumBas(null)}>İptal</button>}
               </div>
             )}
             {mod === 'alan' && (
               <div className="mod-ipucu">
-                Enkaz, kaza ya da çökme noktasına tıklayın; çevresindeki tüm yollar kapanır.
+                <span>Enkaz, kaza ya da çökme noktasına tıklayın; çevresindeki tüm yollar kapanır.</span>
                 <select value={yaricap} onChange={(e) => setYaricap(Number(e.target.value))} aria-label="Yarıçap">
                   {[50, 100, 150, 250, 500].map((r) => <option key={r} value={r}>{r} m</option>)}
                 </select>
               </div>
             )}
+            {mod === 'tahliye' && (
+              <div className="mod-ipucu"><span>Haritada tahliye edilecek noktaya tıklayın.</span></div>
+            )}
           </div>
-          <Harita
-            bilgi={bilgi} yollar={yollar} mahalleler={mahalleGoster ? mahalleler : null}
-            parcaSure={senaryo?.parca_sure} kapali={kapali} kritikSet={kritikSet}
-            riskler={riskGoster ? riskler : null} tahliye={tahliye}
-            toplanmaSonuc={toplanmaSonuc} hastaneSonuc={hastaneSonuc} oneriler={oneriSonuc} onTik={onTik}
-            odak={odak} canliOlcumler={canli ? canliDurum?.olcumler : null}
-            bolumBas={bolumBas} alanlar={gorunenAlanlar}
-          />
-          {bildirim && <Bildirim key={bildirim.zaman} {...bildirim} onKapat={() => setBildirim(null)} />}
+          <div className="harita-sahne">
+            <Harita
+              bilgi={bilgi} yollar={yollar} mahalleler={mahalleGoster ? mahalleler : null}
+              parcaSure={senaryo?.parca_sure} kapali={kapali} kritikSet={kritikSet}
+              riskler={riskGoster ? riskler : null} tahliye={tahliye}
+              toplanmaSonuc={toplanmaSonuc} hastaneSonuc={hastaneSonuc} oneriler={oneriSonuc} onTik={onTik}
+              odak={odak} canliOlcumler={canli ? canliDurum?.olcumler : null}
+              bolumBas={bolumBas} alanlar={gorunenAlanlar}
+            />
+            {bildirim && <Bildirim key={bildirim.zaman} {...bildirim} onKapat={() => setBildirim(null)} />}
+          </div>
           {hosgeldin && <HosGeldin onKapat={hosgeldinKapat} onYardim={() => { hosgeldinKapat(); setSayfa('yardim') }} />}
         </main>
       </div>
