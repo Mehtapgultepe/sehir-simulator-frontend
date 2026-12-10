@@ -15,9 +15,10 @@ function VatandasQR() {
       {qr && <img src={qr} width="132" height="132" alt="Vatandaş sayfası QR kodu" />}
       <div>
         <p>Telefonla okutun ya da paylaşın: <a href={adres} target="_blank" rel="noreferrer">{adres}</a></p>
-        <p className="not">Konumdan en yakın güvenli toplanma alanına yürüyüş rotası, 2 yedek rota, açık hastane,
-          yaşlı / tekerlekli sandalye seçeneği ve “yol kapalı” bildirimi. Ana ekrana eklenebilir; internet
-          kesilince son rota ve toplanma alanları görünmeye devam eder.</p>
+        <p className="not">Konumdan en yakın güvenli toplanma alanına yürüyüş rotası, adım adım ve sesli tarif,
+          2 yedek rota, açık hastane, yaşlı / tekerlekli sandalye seçeneği, duyurular, “yol kapalı” bildirimi ve
+          kısa anket. Ana ekrana eklenebilir; internet kesilince son rota, toplanma alanları ve duyurular görünmeye
+          devam eder.</p>
       </div>
     </div>
   )
@@ -42,6 +43,8 @@ export default function YardimPaneli({ bilgi }) {
           <li><b>Afet planlama araçları:</b> toplanma alanı (büyüklükler düzenlenebilir) ve hastane kapasitesi, afet sonrası yol kapanması, yeni tesis yeri önerisi.</li>
           <li><b>Kırılgan gruplar:</b> 65 yaş üstü nüfusu yüksek ve toplanma alanına uzak mahalleler (Planlama sekmesi).</li>
           <li><b>Vatandaş bildirimleri:</b> vatandaşların gönderdiği kapalı yolları inceleyin, onaylayın; onaylananlar rotalardan çıkar ve senaryoya eklenebilir.</li>
+          <li><b>Saha yönetimi:</b> afet anında toplanma alanlarını dolu / kapalı işaretleyin (vatandaş rotaları oraya gitmez), vatandaşlara duyuru yayınlayın.</li>
+          <li><b>Pilot ve geri bildirim:</b> vatandaş sayfasının hızı, rota bulunma oranı, bildirim karar süresi ve kullanıcı anketi sonuçları.</li>
           <li><b>Analizler:</b> kritik yollar, hastane bağımlılığı (bir hastane devre dışı kalırsa ne olur, ona giden kritik yollar), dayanıklılık eğrisi, 24 saatlik erişim.</li>
           <li><b>Rapor:</b> yönetici özeti oluşturun; ekrandaki tüm tabloları Excel olarak indirin. Tahliye rotası seçiliyse rotalar da (süre, uzunluk, rota noktaları) eklenir.</li>
         </ol>

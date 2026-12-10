@@ -123,3 +123,29 @@ a { color: #1d4ed8; }
   .v-pencere { border-radius: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+/* Duyurular, adım adım tarif, anket, alt bağlantılar */
+.v-duyuru { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; padding: 10px 12px; border-radius: 10px;
+  background: #e0ebfb; color: #173a6b; border-left: 5px solid #1d4ed8; }
+.v-duyuru.uyari { background: #fff1cf; color: #5c3d00; border-left-color: var(--v-turuncu); }
+.v-duyuru.acil { background: #fde2e2; color: #7a1414; border-left-color: var(--v-kirmizi); font-weight: 600; }
+.v-duyuru-etiket { font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+.v-duyuru-zaman { font-size: 12px; opacity: 0.8; margin-left: auto; font-weight: 400; }
+.v-tarif summary { font-weight: 700; }
+.v-ses { width: 100%; margin: 8px 0; }
+.v-adimlar { list-style: none; margin: 6px 0 0; padding: 0; counter-reset: adim; }
+.v-adim { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--v-cizgi); line-height: 1.4; }
+.v-adim:first-child { border-top: 0; }
+.v-adim-simge { flex: 0 0 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: #e7f5ec; color: var(--v-yesil); font-weight: 800; font-size: 18px; }
+.v-adim.var .v-adim-simge { background: var(--v-yesil); color: #fff; }
+.v-anket-davet { display: flex; flex-direction: column; gap: 8px; background: #f0f7ff; border-color: #bfd4f2; }
+.v-olcek { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.v-olcek button { min-height: 56px; border: 2px solid var(--v-cizgi); border-radius: 10px; background: #fff; color: var(--v-koyu);
+  font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+.v-olcek button b { font-size: 18px; }
+.v-olcek button span { font-size: 12px; color: var(--v-soluk); }
+.v-olcek button.secili { border-color: var(--v-yesil); background: #e7f5ec; }
+.v-alt-baglantilar { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
+.v-pencere .v-buton { width: 100%; margin-top: 10px; }
+.v-pencere .v-eylemler .v-buton { margin-top: 0; }

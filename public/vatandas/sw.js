@@ -3,7 +3,7 @@
 // - /api/vatandas/paket (toplanma alanları, hastaneler, onaylı kapalı yollar): önce ağ, sonra kopya.
 // - Harita karoları: yalnız görüntülenenler saklanır (toplu indirme yok), en fazla 400 karo.
 // - Diğer API istekleri (rota, bildirim) önbelleğe alınmaz; sayfa son rotayı kendisi saklar.
-const SURUM = 'guvenli-yol-v1'
+const SURUM = 'guvenli-yol-v2'
 const KAROLAR = 'guvenli-yol-karolar-v1'
 const EN_FAZLA_KARO = 400
 const KABUK = ['/vatandas/', '/vatandas/manifest.webmanifest', '/vatandas/ikon-192.png']

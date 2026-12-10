@@ -23,6 +23,36 @@ import YardimPaneli from './components/YardimPaneli'
 import { Bildirim, HosGeldin } from './components/Bildirim'
 
 const HOSGELDIN_ANAHTARI = 'sehir-simulator-hosgeldin'
+
+// Pilot ölçümleri Excel'de iki sütunlu tablo olarak: Ölçüm – Değer
+function pilotSatirlari(o) {
+  const s = []
+  const ekle = (Ölçüm, Değer) => s.push({ Ölçüm, Değer: Değer ?? '—' })
+  ekle('Ölçüm başlangıcı', o.olcum.baslangic)
+  ekle('Rota isteği', o.olcum.rota_istegi)
+  ekle('Rota bulunma oranı (%)', o.olcum.basari_yuzde)
+  ekle('Rota bulunamadı', o.olcum.rota_bulunamadi)
+  ekle('Geçersiz nokta (ilçe dışı vb.)', o.olcum.rota_hata)
+  ekle('Yanıt süresi medyan (ms)', o.olcum.yanit_medyan_ms)
+  ekle('Yanıt süresi %95 (ms)', o.olcum.yanit_p95_ms)
+  ekle('Ortalama yürüyüş süresi (dk)', o.olcum.ort_yurume_dk)
+  Object.entries(o.olcum.profil).forEach(([k, n]) => ekle(`Rota isteği – ${k}`, n))
+  ekle('Çevrimdışı paket indirme', o.olcum.paket_indirme)
+  ekle('Bildirim (toplam)', o.bildirim.toplam)
+  ekle('Bildirim onaylanan', o.bildirim.onaylanan)
+  ekle('Bildirim reddedilen', o.bildirim.reddedilen)
+  ekle('Bildirim karar süresi medyan (dk)', o.bildirim.karar_medyan_dk)
+  ekle('Çevrimdışıyken yazılıp gönderilen bildirim', o.bildirim.cevrimdisi_kuyruktan)
+  ekle('Anket yanıtı', o.geri_bildirim.toplam)
+  Object.values(o.geri_bildirim.sorular).forEach((q) => {
+    ekle(`${q.soru} – ortalama (1–5)`, q.ortalama)
+    ekle(`${q.soru} – olumlu yanıt (%)`, q.olumlu_yuzde)
+  })
+  ekle('Dolu işaretli toplanma alanı', o.saha.dolu_alan)
+  ekle('Kapalı işaretli toplanma alanı', o.saha.kapali_alan)
+  ekle('Aktif duyuru', o.saha.aktif_duyuru)
+  return s
+}
 function hosgeldinGorulduMu() {
   try { return localStorage.getItem(HOSGELDIN_ANAHTARI) === '1' } catch (e) { return false }
 }
@@ -80,6 +110,9 @@ export default function App() {
   const [ozetSonuc, setOzetSonuc] = useState(null)
   const [bildirimListe, setBildirimListe] = useState(null)
   const [bildirimGoster, setBildirimGoster] = useState(true)
+  const [pilotVeri, setPilotVeri] = useState(null)
+  const [alanDurumlari, setAlanDurumlari] = useState(null)
+  const [duyuruListe, setDuyuruListe] = useState(null)
 
   // Backend yeni açıldıysa yol ağı birkaç saniye içinde yüklenir: hata verince hemen pes etme, 2 dk boyunca yeniden dene
   useEffect(() => {
@@ -299,6 +332,18 @@ export default function App() {
       Tarih: b.olusturma, Durum: b.durum, Tür: b.tur_ad, Yol: b.yol_adi, Enlem: b.lat, Boylam: b.lon,
       Açıklama: b.aciklama, Fotoğraf: b.foto ? 'var' : 'yok', 'Karar notu': b.karar_notu,
     })),
+    'Pilot ölçümleri': pilotVeri?.ozet ? pilotSatirlari(pilotVeri.ozet) : null,
+    'Anket yanıtları': pilotVeri?.anket?.kayitlar?.map((k) => ({
+      Zaman: k.zaman, 'Rota kolay mı (1–5)': k.puanlar.kolay ?? null, 'Rotaya güven (1–5)': k.puanlar.guven ?? null,
+      'Afette kullanır mı (1–5)': k.puanlar.kullanir ?? null, Profil: k.profil, Cihaz: k.cihaz,
+      'Rota gösterildi': k.rota_gosterildi, Yorum: k.yorum,
+    })),
+    'Toplanma alanı durumu': alanDurumlari?.filter((a) => a.durum !== 'acik').map((a) => ({
+      Alan: a.ad, Durum: a.durum, Not: a.not, Zaman: a.zaman, Enlem: a.konum[0], Boylam: a.konum[1],
+    })),
+    Duyurular: duyuruListe?.map((d) => ({
+      Yayın: d.olusturma, Bitiş: d.bitis || 'süresiz', Seviye: d.seviye, Aktif: d.aktif, Metin: d.metin,
+    })),
     'Yönetici özeti': ozetSonuc ? [
       ...ozetSonuc.paragraflar.map((m) => ({ Bölüm: 'Özet', Metin: m })),
       ...ozetSonuc.oneriler.map((m) => ({ Bölüm: 'Öneri', Metin: m })),
@@ -349,6 +394,9 @@ export default function App() {
                 bildirimListe={bildirimListe} setBildirimListe={setBildirimListe}
                 bildirimGoster={bildirimGoster} setBildirimGoster={setBildirimGoster}
                 onParcalariKapat={parcalariKapat}
+                pilotVeri={pilotVeri} setPilotVeri={setPilotVeri}
+                alanDurumlari={alanDurumlari} setAlanDurumlari={setAlanDurumlari}
+                duyuruListe={duyuruListe} setDuyuruListe={setDuyuruListe}
               />
             </div>
           )}

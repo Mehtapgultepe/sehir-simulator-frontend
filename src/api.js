@@ -79,6 +79,17 @@ export const api = {
     { method: 'PUT', govde: { durum, karar_notu: kararNotu }, yonetici: true }),
   bildirimSil: (kimlik) => json(`/bildirimler/${encodeURIComponent(kimlik)}`, { method: 'DELETE', yonetici: true }),
   bildirimFoto: async (kimlik) => (await istek(`/bildirimler/${encodeURIComponent(kimlik)}/foto`, { yonetici: true })).blob(),
+  // pilot: kullanıcı anketi, ölçümler, saha yönetimi
+  geriBildirimGonder: (g) => post('/geri-bildirim', g),
+  geriBildirimler: () => json('/geri-bildirim', { yonetici: true }),
+  geriBildirimSil: (kimlik) => json(`/geri-bildirim/${encodeURIComponent(kimlik)}`, { method: 'DELETE', yonetici: true }),
+  pilotOlcumleri: () => json('/pilot-olcumleri', { yonetici: true }),
+  pilotSifirla: () => json('/pilot-olcumleri', { method: 'DELETE', yonetici: true }),
+  toplanmaDurum: () => json('/toplanma-durum'),
+  toplanmaDurumYaz: (dugum, durum, not = '') => json(`/toplanma-durum/${dugum}`, { method: 'PUT', govde: { durum, not }, yonetici: true }),
+  duyurular: (hepsi = false) => json(`/duyurular${hepsi ? '?hepsi=true' : ''}`),
+  duyuruEkle: (g) => json('/duyurular', { method: 'POST', govde: g, yonetici: true }),
+  duyuruSil: (kimlik) => json(`/duyurular/${encodeURIComponent(kimlik)}`, { method: 'DELETE', yonetici: true }),
 }
 
 // Arayüzün ana sayfasına göre vatandaş sayfasının adresi (QR ve bağlantı için)

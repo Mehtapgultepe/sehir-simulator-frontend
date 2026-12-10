@@ -2,7 +2,10 @@
 // Kişisel veri saklanmaz; konum yalnız bu cihazda, son rotanın başlangıç noktası olarak durur.
 import { api } from '../api'
 
-const ANAHTARLAR = { rota: 'guvenli-yol-son-rota', paket: 'guvenli-yol-paket', kuyruk: 'guvenli-yol-bekleyen', profil: 'guvenli-yol-profil' }
+const ANAHTARLAR = {
+  rota: 'guvenli-yol-son-rota', paket: 'guvenli-yol-paket', kuyruk: 'guvenli-yol-bekleyen',
+  profil: 'guvenli-yol-profil', anket: 'guvenli-yol-anket',
+}
 
 function oku(anahtar, varsayilan = null) {
   try { const x = localStorage.getItem(anahtar); return x ? JSON.parse(x) : varsayilan } catch (e) { return varsayilan }
@@ -14,6 +17,16 @@ function yaz(anahtar, deger) {
 export const sonRota = { al: () => oku(ANAHTARLAR.rota), koy: (r) => yaz(ANAHTARLAR.rota, { ...r, zaman: new Date().toISOString() }) }
 export const paket = { al: () => oku(ANAHTARLAR.paket), koy: (p) => yaz(ANAHTARLAR.paket, p) }
 export const profil = { al: () => oku(ANAHTARLAR.profil, 'standart'), koy: (p) => yaz(ANAHTARLAR.profil, p) }
+export const anket = { yapildi: () => oku(ANAHTARLAR.anket, false) === true, isaretle: () => yaz(ANAHTARLAR.anket, true) }
+
+// "Bu cihazdaki verilerimi sil": tarayıcıda saklanan her şey ve çevrimdışı önbellek
+export async function cihazdakiVerileriSil() {
+  Object.values(ANAHTARLAR).forEach((a) => { try { localStorage.removeItem(a) } catch (e) { /* izin yok */ } })
+  if ('caches' in window) {
+    const adlar = await caches.keys()
+    await Promise.all(adlar.filter((a) => a.startsWith('guvenli-yol')).map((a) => caches.delete(a)))
+  }
+}
 
 // ---------------------------------------------------------------- bildirim kuyruğu (internet yokken)
 export const kuyruk = {
@@ -31,7 +44,7 @@ export const kuyruk = {
     while (l.length) {
       const { kuyruk_zamani: _zaman, ...b } = l[0]
       try {
-        await api.bildirimGonder(b)
+        await api.bildirimGonder({ ...b, kuyruktan: true })
         gonderilen += 1
       } catch (e) {
         if (e instanceof TypeError) break // ağ yok: sonra yeniden dene

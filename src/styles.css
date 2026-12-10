@@ -333,3 +333,16 @@ button.tehlike { background: var(--kotu); }
 .ikon-bildirim.onaylandi { background: #111111; }
 .ikon-bildirim.reddedildi { background: #8a8f98; }
 .hastane-secimi select { flex: 1; min-width: 0; width: 100%; }
+/* ---- Pilot ölçümleri ve saha yönetimi (yeni sınıflar) ---- */
+.anket-sorulari { display: flex; flex-direction: column; gap: 12px; }
+.anket-soru { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 8px; padding: 10px 12px; }
+.dagilim { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; }
+.dagilim-satir { display: grid; grid-template-columns: 16px 1fr 36px; gap: 8px; align-items: center; font-size: 12.5px; }
+.dagilim-cubuk { background: #eceae4; border-radius: 4px; height: 12px; overflow: hidden; }
+.dagilim-cubuk i { display: block; height: 100%; background: var(--mavi); border-radius: 4px; }
+.duyuru-formu textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; border: 1px solid var(--cizgi); border-radius: 6px; }
+.duyuru-formu .satir { margin-top: 6px; flex-wrap: wrap; }
+.bildirim-listesi li.duyuru-acil { border-left-color: var(--kotu); }
+.bildirim-listesi li.duyuru-bilgi { border-left-color: var(--mavi); }
+.bildirim-listesi li.alan-acik { border-left-color: var(--iyi); }
+.bildirim-listesi li.alan-kapali { border-left-color: #6b7280; }

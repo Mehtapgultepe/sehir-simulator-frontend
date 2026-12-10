@@ -5,9 +5,11 @@ import Gosterge from './Gosterge'
 import Tablo from './Tablo'
 import KirilganGruplar from './KirilganGruplar'
 import BildirimYonetimi from './BildirimYonetimi'
+import PilotOlcumleri from './PilotOlcumleri'
+import SahaYonetimi from './SahaYonetimi'
 
 const SEKMELER = ['Toplanma alanı kapasitesi', 'Hastane kapasitesi', 'Afet sonrası yol kapanması', 'Yeni tesis yeri önerisi',
-  'Kırılgan gruplar', 'Vatandaş bildirimleri']
+  'Kırılgan gruplar', 'Vatandaş bildirimleri', 'Saha yönetimi', 'Pilot ve geri bildirim']
 const SIDDET = { Hafif: 0.5, Orta: 1.0, Şiddetli: 1.5 }
 
 function useIslem() {
@@ -48,6 +50,11 @@ export default function PlanlamaSekmeleri(p) {
           <BildirimYonetimi bilgi={p.bilgi} liste={p.bildirimListe} setListe={p.setBildirimListe}
             haritada={p.bildirimGoster} setHaritada={p.setBildirimGoster} onParcalariKapat={p.onParcalariKapat} />
         )}
+        {sekme === 6 && (
+          <SahaYonetimi alanlar={p.alanDurumlari} setAlanlar={p.setAlanDurumlari}
+            duyurular={p.duyuruListe} setDuyurular={p.setDuyuruListe} />
+        )}
+        {sekme === 7 && <PilotOlcumleri veri={p.pilotVeri} setVeri={p.setPilotVeri} />}
       </div>
     </section>
   )

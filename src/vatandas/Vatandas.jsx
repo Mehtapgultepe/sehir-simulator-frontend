@@ -6,8 +6,11 @@ import {
 import { adresAra, api } from '../api'
 import { mesafe, sayi } from '../bicim'
 import AfetBilgisi from './AfetBilgisi'
+import Anket from './Anket'
 import BildirimFormu from './BildirimFormu'
-import { kuyruk, paket as paketDepo, profil as profilDepo, sonRota } from './depo'
+import Gizlilik from './Gizlilik'
+import Tarif from './Tarif'
+import { anket, kuyruk, paket as paketDepo, profil as profilDepo, sonRota } from './depo'
 
 const PROFILLER = [
   { id: 'standart', ad: 'Standart', simge: '🚶' },
@@ -18,6 +21,10 @@ const hastaneIkon = L.divIcon({ className: 'v-ikon v-hastane', html: '+', iconSi
 const hedefHastaneIkon = L.divIcon({ className: 'v-ikon v-hastane v-hastane-hedef', html: '+', iconSize: [28, 28] })
 const benIkon = L.divIcon({ className: 'v-ikon v-ben', html: '', iconSize: [20, 20] })
 const bildirimIkon = L.divIcon({ className: 'v-ikon v-bildirim', html: '!', iconSize: [24, 24] })
+// Toplanma alanı durumu (yetkililer işaretler): dolu ya da kapalı alanlar rotaya alınmaz
+const ALAN_RENGI = { acik: '#15803d', dolu: '#b45309', kapali: '#6b7280' }
+const ALAN_DURUMU = { dolu: 'dolu', kapali: 'kapalı' }
+const PAKET_YENILEME_MS = 60000
 const tarih = (iso) => new Date(iso).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
 
 function Tiklama({ onTik }) {
@@ -53,6 +60,9 @@ export default function Vatandas() {
   const [adresSonuc, setAdresSonuc] = useState(null)
   const [kurulum, setKurulum] = useState(null)
   const [bekleyen, setBekleyen] = useState(kuyruk.liste().length)
+  const [anketAcik, setAnketAcik] = useState(false)
+  const [anketYapildi, setAnketYapildi] = useState(anket.yapildi())
+  const [gizlilik, setGizlilik] = useState(false)
 
   // ---------------------------------------------------------------- paket ve bağlantı
   const paketYukle = useCallback(() => {
@@ -65,6 +75,13 @@ export default function Vatandas() {
       })
   }, [])
   useEffect(paketYukle, [paketYukle])
+
+  // Çevrimiçiyken paket dakikada bir yenilenir: yeni duyurular, alan durumları ve kapalı yollar gelir
+  useEffect(() => {
+    if (!cevrimici) return undefined
+    const z = setInterval(paketYukle, PAKET_YENILEME_MS)
+    return () => clearInterval(z)
+  }, [cevrimici, paketYukle])
 
   useEffect(() => {
     const kuyrukGonder = async () => {
@@ -197,8 +214,9 @@ export default function Vatandas() {
             {enIyi && <Polyline positions={enIyi.koordinatlar} pathOptions={{ color: '#15803d', weight: 8, opacity: 0.95 }} />}
             {paket.toplanma.map((t, i) => (
               <CircleMarker key={`t${i}`} center={t.konum} radius={9}
-                pathOptions={{ color: '#fff', weight: 2, fillColor: '#15803d', fillOpacity: 1 }}>
-                <Tooltip>{t.ad}{t.kapasite_kisi ? ` · ≈${sayi(t.kapasite_kisi)} kişi` : ''}</Tooltip>
+                pathOptions={{ color: '#fff', weight: 2, fillColor: ALAN_RENGI[t.durum] || ALAN_RENGI.acik, fillOpacity: 1 }}>
+                <Tooltip>{t.ad}{t.kapasite_kisi ? ` · ≈${sayi(t.kapasite_kisi)} kişi` : ''}
+                  {ALAN_DURUMU[t.durum] ? ` · şu an ${ALAN_DURUMU[t.durum]}` : ''}</Tooltip>
               </CircleMarker>
             ))}
             {paket.hastaneler.map((h, i) => (
@@ -218,6 +236,13 @@ export default function Vatandas() {
         </div>
 
         <section className="v-panel" aria-live="polite">
+          {paket.duyurular?.map((d) => (
+            <div key={d.id} className={`v-duyuru ${d.seviye}`} role={d.seviye === 'acil' ? 'alert' : 'status'}>
+              <span className="v-duyuru-etiket">{d.seviye === 'acil' ? 'ACİL' : d.seviye === 'uyari' ? 'Uyarı' : 'Duyuru'}</span>
+              <span>{d.metin}</span>
+              <span className="v-duyuru-zaman">{tarih(d.olusturma)}</span>
+            </div>
+          ))}
           {!cevrimici && <p className="v-mesaj uyari">İnternet yok. Kayıtlı son rota ve harita gösteriliyor; bildirimleriniz internet gelince gönderilir.</p>}
           {bekleyen > 0 && <p className="v-mesaj bilgi">Gönderilmeyi bekleyen {bekleyen} bildirim var.</p>}
           {mesaj && <p className="v-mesaj basari">{mesaj}</p>}
@@ -262,6 +287,7 @@ export default function Vatandas() {
                   {enIyi.merdiven && <div className="v-mesaj uyari">Bu rotada merdiven var.</div>}
                 </div>
               ) : null}
+              {enIyi && <Tarif adimlar={enIyi.tarif} hedef={enIyi.hedef} />}
               {sonuc.rotalar?.length > 1 && (
                 <details className="v-kart">
                   <summary>Yol kapalıysa: {sonuc.rotalar.length - 1} yedek rota</summary>
@@ -282,6 +308,12 @@ export default function Vatandas() {
               {sonuc.kapali_parca_sayisi > 0 && (
                 <p className="v-not">Yetkililerin doğruladığı kapalı yollar (kırmızı kesikli) hesaba katıldı.</p>
               )}
+              {enIyi && !eskiZaman && !anketYapildi && (
+                <div className="v-kart v-anket-davet">
+                  <div>Bu sayfa işinize yaradı mı? <b>30 saniyelik</b> anketle bize söyleyin.</div>
+                  <button className="v-buton ikincil" onClick={() => setAnketAcik(true)}>Ankete katıl</button>
+                </div>
+              )}
             </>
           )}
 
@@ -293,6 +325,10 @@ export default function Vatandas() {
           </div>
           <p className="v-not v-kucuk-yazi">Rota bir öneridir; yetkililerin ve görevlilerin yönlendirmesine uyun.
             Veriler: OpenStreetMap, belediye açık verileri · Güncelleme: {tarih(paket.guncelleme)}</p>
+          <p className="v-alt-baglantilar">
+            <button className="v-baglanti" onClick={() => setGizlilik(true)}>Gizlilik ve kişisel veriler (KVKK)</button>
+            {!anketYapildi && <button className="v-baglanti" onClick={() => setAnketAcik(true)}>Görüşünüzü bildirin</button>}
+          </p>
         </section>
       </main>
 
@@ -306,6 +342,14 @@ export default function Vatandas() {
         />
       )}
       {bilgi && <AfetBilgisi onKapat={() => setBilgi(false)} />}
+      {anketAcik && (
+        <Anket sorular={paket.anket_sorulari || {}} profil={profil} rotaGosterildi={!!enIyi} cevrimici={cevrimici}
+          onKapat={() => { setAnketAcik(false); setAnketYapildi(anket.yapildi()) }} />
+      )}
+      {gizlilik && (
+        <Gizlilik iletisim={paket.kvkk_iletisim} istemciSn={paket.veri_saklama?.bildirim_istemci_sn}
+          onKapat={() => setGizlilik(false)} />
+      )}
     </div>
   )
 }
