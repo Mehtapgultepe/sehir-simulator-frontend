@@ -218,7 +218,7 @@ export default function App() {
 
   const onHazir = async (id) => {
     try {
-      if (id === 'bagdat') return onYolAra('Bağdat Caddesi')
+      if (id === 'ornek') return onYolAra(bilgi.ornek_yol)
       const n = id === 'kritik3' ? 3 : 10
       const k = await api.kritik(n)
       parcalariKapat(k.yollar.flatMap((y) => y.parcalar), `En kritik ${n} yol kapatıldı`)

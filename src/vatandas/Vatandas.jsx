@@ -235,7 +235,7 @@ export default function Vatandas() {
             <button className="v-buton" onClick={() => konumumuKullan(setNokta)}>📍 Konumumu kullan</button>
           </div>
           <form className="v-adres" onSubmit={adresBul}>
-            <input value={adres} onChange={(e) => setAdres(e.target.value)} placeholder="Ya da adres yazın (ör. Moda Caddesi)" aria-label="Adres" />
+            <input value={adres} onChange={(e) => setAdres(e.target.value)} placeholder="Ya da adres yazın (cadde, sokak)" aria-label="Adres" />
             <button type="submit" className="v-buton ikincil" disabled={!cevrimici}>Ara</button>
           </form>
           {adresSonuc && (

@@ -4,11 +4,16 @@ import { mesafe, sayi } from '../bicim'
 import Senaryolar from './Senaryolar'
 import Tablo from './Tablo'
 
-const HAZIR = [
-  { id: 'kritik3', ad: 'En kritik 3 yol kapanırsa', kritik: true },
-  { id: 'kritik10', ad: 'En kritik 10 yol kapanırsa', kritik: true },
-  { id: 'bagdat', ad: 'Bağdat Caddesi tamamı' },
-  { id: 'bagdat-bolum', ad: 'Bağdat Caddesi, bir bölümü…' },
+// Hazır senaryolar: kritik yollar (analiz yapıldıysa) ve ilçenin örnek ana caddesi (profilde tanımlıysa)
+const hazirSenaryolar = (bilgi) => [
+  ...(bilgi.kritik_var ? [
+    { id: 'kritik3', ad: 'En kritik 3 yol kapanırsa' },
+    { id: 'kritik10', ad: 'En kritik 10 yol kapanırsa' },
+  ] : []),
+  ...(bilgi.ornek_yol ? [
+    { id: 'ornek', ad: `${bilgi.ornek_yol} tamamı` },
+    { id: 'ornek-bolum', ad: `${bilgi.ornek_yol}, bir bölümü…` },
+  ] : []),
 ]
 
 // Sol panel, Senaryo sekmesi: adım adım senaryo kurma
@@ -58,8 +63,8 @@ export default function SenaryoPaneli({
   }
 
   const hazirSec = (id) => {
-    if (id !== 'bagdat-bolum') return onHazir(id)
-    setKapsam('bolum'); setYolAdi('Bağdat Caddesi'); kesisenGetir('Bağdat Caddesi')
+    if (id !== 'ornek-bolum') return onHazir(id)
+    setKapsam('bolum'); setYolAdi(bilgi.ornek_yol); kesisenGetir(bilgi.ornek_yol)
   }
 
   const secenekler = kesisen?.kesisenler || []
@@ -153,7 +158,7 @@ export default function SenaryoPaneli({
             <button className={kapsam === 'bolum' ? 'aktif' : ''} onClick={() => setKapsam('bolum')}>İki sokak arası</button>
           </div>
           <form onSubmit={yolFormu} className="satir">
-            <input type="text" value={yolAdi} placeholder="ör. Bağdat Caddesi" list="yol-adlari"
+            <input type="text" value={yolAdi} placeholder={`ör. ${bilgi.ornek_yol || 'cadde adı'}`} list="yol-adlari"
               onChange={(e) => { setYolAdi(e.target.value); setKesisen(null) }} />
             <datalist id="yol-adlari">{yolAdlari.map((a) => <option key={a} value={a} />)}</datalist>
             <button type="submit">{kapsam === 'tamami' ? 'Kapat' : 'Kesişimleri getir'}</button>
@@ -180,7 +185,7 @@ export default function SenaryoPaneli({
             </div>
           )}
           <div className="hazir">
-            {HAZIR.filter((h) => !h.kritik || bilgi.kritik_var).map((h) => (
+            {hazirSenaryolar(bilgi).map((h) => (
               <button key={h.id} className="hazir-buton" onClick={() => hazirSec(h.id)}>{h.ad}</button>
             ))}
           </div>
@@ -208,7 +213,7 @@ export default function SenaryoPaneli({
           <h3>Tahliye rotası (isteğe bağlı)</h3>
           <p className="not">Adres yazın ya da haritanın üstündeki araç çubuğundan <b>⚑ Tahliye</b> modunu seçip bir noktaya tıklayın.</p>
           <form onSubmit={ara} className="satir">
-            <input type="text" value={adres} placeholder="ör. Moda Caddesi 20" onChange={(e) => setAdres(e.target.value)} />
+            <input type="text" value={adres} placeholder="ör. cadde adı ve kapı no" onChange={(e) => setAdres(e.target.value)} />
             <button type="submit">Ara</button>
           </form>
           {adresHata && <p className="mesaj uyari">{adresHata}</p>}
