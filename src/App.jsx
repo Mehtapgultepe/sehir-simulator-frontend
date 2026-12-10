@@ -10,6 +10,9 @@ const rotaUzunlugu = (k) => k.slice(1).reduce((t, [y2, x2], i) => {
 }, 0)
 import PlanlamaSekmeleri from './components/PlanlamaSekmeleri'
 import { KritikYollar, Saatlik, Simulasyon } from './components/Analizler'
+import HastaneBagimlilik from './components/HastaneBagimlilik'
+import { kirilganRenkleri } from './components/KirilganGruplar'
+import YoneticiOzeti from './components/YoneticiOzeti'
 import Gostergeler from './components/Gostergeler'
 import Harita from './components/Harita'
 import RaporButonu from './components/RaporButonu'
@@ -70,6 +73,13 @@ export default function App() {
   const [oneriSonuc, setOneriSonuc] = useState(null)
   const [simSonuc, setSimSonuc] = useState(null)
   const [saatlikSonuc, setSaatlikSonuc] = useState(null)
+  const [kirilganSonuc, setKirilganSonuc] = useState(null)
+  const [kirilganGoster, setKirilganGoster] = useState(true)
+  const [bagimlilikSonuc, setBagimlilikSonuc] = useState(null)
+  const [erisimSonuc, setErisimSonuc] = useState(null)
+  const [ozetSonuc, setOzetSonuc] = useState(null)
+  const [bildirimListe, setBildirimListe] = useState(null)
+  const [bildirimGoster, setBildirimGoster] = useState(true)
 
   // Backend yeni açıldıysa yol ağı birkaç saniye içinde yüklenir: hata verince hemen pes etme, 2 dk boyunca yeniden dene
   useEffect(() => {
@@ -137,6 +147,10 @@ export default function App() {
     const k = new Set(kapali)
     return alanIzleri.filter((a) => a.parcalar.every((p) => k.has(p)))
   }, [alanIzleri, kapali])
+
+  const kirilganRenk = useMemo(() => (kirilganGoster ? kirilganRenkleri(kirilganSonuc) : null), [kirilganGoster, kirilganSonuc])
+  const vurguSet = useMemo(() => (erisimSonuc?.yollar?.length
+    ? new Set(erisimSonuc.yollar.flatMap((y) => y.parcalar)) : null), [erisimSonuc])
 
   const kritikSet = useMemo(() => (kritikGoster && kritik?.var
     ? new Set(kritik.yollar.flatMap((y) => y.parcalar)) : null), [kritikGoster, kritik])
@@ -276,6 +290,19 @@ export default function App() {
     'Kritik yollar': kritik?.yollar,
     'Dayanıklılık eğrisi': simSonuc,
     '24 saat': saatlikSonuc,
+    'Kırılgan gruplar': kirilganSonuc?.var ? kirilganSonuc.mahalleler : null,
+    'Hastane bağımlılığı': bagimlilikSonuc?.hastaneler,
+    'Hastane erişim yolları': erisimSonuc?.yollar?.map((y, i) => ({
+      Hastane: erisimSonuc.hastane, Sıra: i + 1, Yol: y.yol, 'Taşınan kişi': y.tasinan_kisi,
+    })),
+    'Vatandaş bildirimleri': bildirimListe?.map((b) => ({
+      Tarih: b.olusturma, Durum: b.durum, Tür: b.tur_ad, Yol: b.yol_adi, Enlem: b.lat, Boylam: b.lon,
+      Açıklama: b.aciklama, Fotoğraf: b.foto ? 'var' : 'yok', 'Karar notu': b.karar_notu,
+    })),
+    'Yönetici özeti': ozetSonuc ? [
+      ...ozetSonuc.paragraflar.map((m) => ({ Bölüm: 'Özet', Metin: m })),
+      ...ozetSonuc.oneriler.map((m) => ({ Bölüm: 'Öneri', Metin: m })),
+    ] : null,
     'Tahliye rotaları': tahliye?.rotalar?.map((r, i) => {
       const k = r.koordinatlar || []
       return {
@@ -317,12 +344,20 @@ export default function App() {
                 hastaneSonuc={hastaneSonuc} setHastaneSonuc={setHastaneSonuc}
                 afetSonuc={afetSonuc} setAfetSonuc={setAfetSonuc} riskGoster={riskGoster} setRiskGoster={setRiskGoster}
                 oneriSonuc={oneriSonuc} setOneriSonuc={setOneriSonuc}
+                bilgi={bilgi} kirilganSonuc={kirilganSonuc} setKirilganSonuc={setKirilganSonuc}
+                kirilganGoster={kirilganGoster} setKirilganGoster={setKirilganGoster}
+                bildirimListe={bildirimListe} setBildirimListe={setBildirimListe}
+                bildirimGoster={bildirimGoster} setBildirimGoster={setBildirimGoster}
+                onParcalariKapat={parcalariKapat}
               />
             </div>
           )}
           {sayfa === 'analiz' && (
             <div className="panel-icerik">
               <KritikYollar kritik={kritik} />
+              <HastaneBagimlilik kapali={kapali} saat={etkinSaat} nufusVar={bilgi.nufus.var}
+                sonuc={bagimlilikSonuc} setSonuc={setBagimlilikSonuc} erisim={erisimSonuc} setErisim={setErisimSonuc}
+                onParcalariKapat={parcalariKapat} onOdak={setOdak} />
               <Simulasyon saat={etkinSaat} nufusVar={bilgi.nufus.var} sonuc={simSonuc} setSonuc={setSimSonuc} />
               <Saatlik kapali={kapali} saat={saat} sonuc={saatlikSonuc} setSonuc={setSaatlikSonuc} />
             </div>
@@ -335,6 +370,7 @@ export default function App() {
                 <p className="not">Rapora eklenecek tablolar: {Object.entries(sayfalar).filter(([, v]) => v && v.length).map(([k]) => k).join(', ') || 'henüz yok'}.
                   Diğer sekmelerde çalıştırdığınız analizler de rapora girer.</p>
               </section>
+              <YoneticiOzeti kapali={kapali} saat={etkinSaat} bilgi={bilgi} sonuc={ozetSonuc} setSonuc={setOzetSonuc} />
               <RaporButonu ozet={ozet} sayfalar={sayfalar} dosyaAdi={`planlama_raporu_${canli ? 'canli' : `${String(saat).padStart(2, '0')}00`}.xlsx`} />
             </div>
           )}
@@ -382,6 +418,8 @@ export default function App() {
               toplanmaSonuc={toplanmaSonuc} hastaneSonuc={hastaneSonuc} oneriler={oneriSonuc} onTik={onTik}
               odak={odak} canliOlcumler={canli ? canliDurum?.olcumler : null}
               bolumBas={bolumBas} alanlar={gorunenAlanlar}
+              kirilganMahalleler={mahalleler} kirilganRenk={kirilganRenk}
+              bildirimler={bildirimGoster ? bildirimListe : null} vurguSet={vurguSet}
             />
             {bildirim && <Bildirim key={bildirim.zaman} {...bildirim} onKapat={() => setBildirim(null)} />}
           </div>

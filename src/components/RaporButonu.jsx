@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../api'
+import { SIZLI } from '../bicim'
 
 // Ekrandaki tüm tabloları tek Excel dosyasında indirir
 export default function RaporButonu({ ozet, sayfalar, dosyaAdi }) {
@@ -9,7 +10,7 @@ export default function RaporButonu({ ozet, sayfalar, dosyaAdi }) {
     setYukleniyor(true); setHata(null)
     try {
       const temiz = Object.fromEntries(Object.entries(sayfalar).filter(([, v]) => v && v.length).map(([k, v]) => [
-        k, v.map((r) => Object.fromEntries(Object.entries(r).filter(([a]) => !['dugum', 'konum', 'parcalar'].includes(a))
+        k, v.map((r) => Object.fromEntries(Object.entries(r).filter(([a]) => !SIZLI.has(a))
           .map(([a, d]) => [a, Array.isArray(d) || (d && typeof d === 'object') ? JSON.stringify(d) : d]))),
       ]))
       const blob = await api.rapor({ ozet, sayfalar: temiz, dosya_adi: dosyaAdi })

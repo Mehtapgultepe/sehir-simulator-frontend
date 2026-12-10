@@ -21,7 +21,8 @@ export function dolulukRengi(d) {
   return '#1b7837'
 }
 
-export const SIZLI = new Set(['dugum', 'konum', 'parcalar'])
+// Tablolarda ve Excel'de gösterilmeyen iç alanlar
+export const SIZLI = new Set(['dugum', 'konum', 'parcalar', 'osm'])
 
 // 850 → "850 m", 1840 → "1,8 km"
 export const mesafe = (m) => (m >= 1000 ? `${sayi(m / 1000, 1)} km` : `${Math.round(m)} m`)

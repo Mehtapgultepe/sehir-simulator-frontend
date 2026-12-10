@@ -1,10 +1,20 @@
 // Backend ile konuşan tek dosya. VITE_API_URL boşsa aynı adres (/api) kullanılır.
 const TABAN = (import.meta.env.VITE_API_URL || '') + '/api'
 
-async function istek(yol, { method = 'GET', govde } = {}) {
+// Yönetici anahtarı (backend'de YONETICI_ANAHTARI verilmişse bildirim yönetimi için gerekir); oturumda saklanır
+const ANAHTAR = 'sehir-simulator-yonetici'
+export const yoneticiAnahtari = {
+  al: () => { try { return sessionStorage.getItem(ANAHTAR) || '' } catch (e) { return '' } },
+  koy: (a) => { try { sessionStorage.setItem(ANAHTAR, a) } catch (e) { /* tarayıcı izin vermiyor */ } },
+}
+
+async function istek(yol, { method = 'GET', govde, yonetici = false } = {}) {
+  const headers = {}
+  if (govde) headers['Content-Type'] = 'application/json'
+  if (yonetici && yoneticiAnahtari.al()) headers['X-Yonetici-Anahtari'] = yoneticiAnahtari.al()
   const yanit = await fetch(TABAN + yol, {
     method,
-    headers: govde ? { 'Content-Type': 'application/json' } : undefined,
+    headers,
     body: govde ? JSON.stringify(govde) : undefined,
   })
   if (!yanit.ok) {
@@ -53,7 +63,26 @@ export const api = {
   toplanmaAlanlari: () => json('/planlama/toplanma-alanlari'),
   toplanmaAlanlariKaydet: (satirlar) => json('/planlama/toplanma-alanlari', { method: 'PUT', govde: satirlar }),
   rapor: async (govde) => (await istek('/rapor', { method: 'POST', govde })).blob(),
+  // yeni analizler
+  kirilgan: (kapali, saat) => post('/planlama/kirilgan-gruplar', { kapali, saat }),
+  hastaneBagimlilik: (kapali, saat) => post('/hastane-bagimlilik', { kapali, saat }),
+  hastaneErisim: (hastane, kapali, saat, adet = 5) => post('/hastane-erisim-yollari', { hastane, kapali, saat, adet }),
+  yoneticiOzeti: (kapali, saat) => post('/yonetici-ozeti', { kapali, saat }),
+  // vatandaş
+  vatandasRota: (lat, lon, profil) => post('/vatandas/rota', { lat, lon, profil }),
+  vatandasPaket: () => json('/vatandas/paket'),
+  bildirimGonder: (g) => post('/bildirimler', g),
+  onayliKapali: () => json('/bildirimler/onayli-kapali'),
+  // bildirim yönetimi (yönetici)
+  bildirimler: (durum) => json(`/bildirimler${durum ? `?durum=${durum}` : ''}`, { yonetici: true }),
+  bildirimDurum: (kimlik, durum, kararNotu = '') => json(`/bildirimler/${encodeURIComponent(kimlik)}/durum`,
+    { method: 'PUT', govde: { durum, karar_notu: kararNotu }, yonetici: true }),
+  bildirimSil: (kimlik) => json(`/bildirimler/${encodeURIComponent(kimlik)}`, { method: 'DELETE', yonetici: true }),
+  bildirimFoto: async (kimlik) => (await istek(`/bildirimler/${encodeURIComponent(kimlik)}/foto`, { yonetici: true })).blob(),
 }
+
+// Arayüzün ana sayfasına göre vatandaş sayfasının adresi (QR ve bağlantı için)
+export const vatandasAdresi = () => new URL('vatandas/', window.location.origin + import.meta.env.BASE_URL).href
 
 // Adres arama: OpenStreetMap Nominatim (yalnızca ilçe kutusu içinde, en fazla 5 sonuç)
 export async function adresAra(metin, merkez) {

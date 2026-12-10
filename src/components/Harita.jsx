@@ -9,6 +9,9 @@ const hastaneIkon = L.divIcon({ className: 'ikon ikon-hastane', html: '+', iconS
 const yildizIkon = L.divIcon({ className: 'ikon ikon-yildiz', html: '★', iconSize: [26, 26] })
 const bayrakIkon = L.divIcon({ className: 'ikon ikon-bayrak', html: '⚑', iconSize: [24, 24] })
 const ROTA_ADLARI = ['En iyi rota', '1. alternatif', '2. alternatif']
+const BILDIRIM_IKONLARI = Object.fromEntries(['bekliyor', 'onaylandi', 'reddedildi'].map((d) => [
+  d, L.divIcon({ className: `ikon ikon-bildirim ${d}`, html: '!', iconSize: [20, 20] })]))
+const BILDIRIM_DURUM = { bekliyor: 'bekliyor', onaylandi: 'onaylandı', reddedildi: 'reddedildi' }
 
 // Adres seçilince haritayı oraya kaydırır
 function Odak({ odak }) {
@@ -27,6 +30,7 @@ function Tiklama({ onTik }) {
 export default function Harita({
   bilgi, yollar, mahalleler, parcaSure, kapali, kritikSet, riskler,
   tahliye, toplanmaSonuc, hastaneSonuc, oneriler, onTik, odak, canliOlcumler, bolumBas, alanlar,
+  kirilganMahalleler, kirilganRenk, bildirimler, vurguSet,
 }) {
   // Lejant geniş ekranda açık, telefonda kapalı başlar (haritayı kapatmasın)
   const [lejantAcik, setLejantAcik] = useState(() => !window.matchMedia('(max-width: 900px)').matches)
@@ -34,18 +38,23 @@ export default function Harita({
   const kapaliSet = useMemo(() => new Set(kapali), [kapali])
   const araliklar = bilgi.sure_araliklari
 
-  // Her yol parçasının görünümü: kapalı > afet riski > kritik > erişim süresi
+  // Her yol parçasının görünümü: kapalı > vurgulanan (hastane erişim yolu) > afet riski > kritik > erişim süresi
   // (stil değişince react-leaflet katmana setStyle uygular; veri yeniden yüklenmez)
   const stil = useMemo(() => (f) => {
     const i = f.properties.i
     if (kapaliSet.has(i)) return { color: '#111111', weight: 5, opacity: 1, dashArray: '6 6' }
+    if (vurguSet && vurguSet.has(i)) return { color: '#e66101', weight: 7, opacity: 0.95, dashArray: null }
     if (riskler && riskler[i]) {
       return { color: riskler[i] === 'yüksek' ? '#b2182b' : '#ef8a62', weight: 4, opacity: 0.85, dashArray: null }
     }
     if (kritikSet && kritikSet.has(i)) return { color: '#2166ac', weight: 6, opacity: 0.7, dashArray: null }
     const renk = parcaSure ? sureRengi(parcaSure[i], araliklar) : '#9aa5b1'
     return { color: renk, weight: 2.5, opacity: 0.85, dashArray: null }
-  }, [kapaliSet, riskler, kritikSet, parcaSure, araliklar])
+  }, [kapaliSet, vurguSet, riskler, kritikSet, parcaSure, araliklar])
+
+  const kirilganStil = useMemo(() => (f) => ({
+    stroke: false, fillColor: kirilganRenk?.[f.properties.ad] || '#ffffff', fillOpacity: kirilganRenk?.[f.properties.ad] ? 0.55 : 0,
+  }), [kirilganRenk])
 
   const toplanmaNoktalari = toplanmaSonuc?.alanlar
     ? toplanmaSonuc.alanlar.map((a) => ({
@@ -63,6 +72,9 @@ export default function Harita({
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution="&copy; OpenStreetMap katkıcıları"
         />
+        {kirilganMahalleler && kirilganRenk && (
+          <GeoJSON key="kirilgan" data={kirilganMahalleler} interactive={false} style={kirilganStil} />
+        )}
         {mahalleler && (
           <GeoJSON
             data={mahalleler}
@@ -112,6 +124,11 @@ export default function Harita({
             <Tooltip>{o.kapali ? 'Kaynak: yol kapalı' : `Şu an ${o.anlik_kmh} km/s · boşken ${o.serbest_kmh} km/s (×${o.oran})`}</Tooltip>
           </CircleMarker>
         ))}
+        {bildirimler?.map((b) => (
+          <Marker key={`b${b.id}`} position={[b.lat, b.lon]} icon={BILDIRIM_IKONLARI[b.durum] || BILDIRIM_IKONLARI.bekliyor}>
+            <Tooltip><b>{b.tur_ad}</b> · {b.yol_adi || 'Adsız yol'} ({BILDIRIM_DURUM[b.durum]}){b.aciklama ? <><br />{b.aciklama}</> : null}</Tooltip>
+          </Marker>
+        ))}
         <Odak odak={odak} />
         {(alanlar || []).map((a, i) => (
           <Circle key={`a${i}`} center={a.merkez} radius={a.r} interactive={false}
@@ -136,6 +153,9 @@ export default function Harita({
         <div><span style={{ color: '#111' }}>■</span> Kapalı yol</div>
         {kritikSet && kritikSet.size > 0 && <div><span style={{ color: '#2166ac' }}>■</span> Kritik yol</div>}
         {riskler && <div><span style={{ color: '#b2182b' }}>■</span> Enkaz riski</div>}
+        {vurguSet && vurguSet.size > 0 && <div><span style={{ color: '#e66101' }}>■</span> Hastane erişim yolu</div>}
+        {kirilganRenk && <div><span style={{ color: '#cb181d' }}>■</span> Yaşlı nüfus önceliği</div>}
+        {bildirimler?.length > 0 && <div><span style={{ color: '#b45309' }}>●</span> Vatandaş bildirimi</div>}
         {canliOlcumler && <div><span style={{ color: '#fdae61' }}>●</span> Canlı ölçüm noktası</div>}
       </details>
     </div>

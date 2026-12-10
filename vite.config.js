@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
@@ -6,6 +7,15 @@ import react from '@vitejs/plugin-react'
 // olarak yalnız 127.0.0.1'i dinler; bu da "ECONNREFUSED ::1:8000" bağlantı hatasına yol açıyordu.
 export default defineConfig({
   plugins: [react()],
+  // İki sayfa: planlama arayüzü (/) ve vatandaş sayfası (/vatandas/)
+  build: {
+    rollupOptions: {
+      input: {
+        main: resolve(__dirname, 'index.html'),
+        vatandas: resolve(__dirname, 'vatandas/index.html'),
+      },
+    },
+  },
   server: {
     port: 5173,
     host: '127.0.0.1',

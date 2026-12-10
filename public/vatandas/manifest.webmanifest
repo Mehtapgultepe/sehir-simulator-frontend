@@ -1,0 +1,15 @@
+{
+  "name": "Güvenli Yol – Afette toplanma rotası",
+  "short_name": "Güvenli Yol",
+  "description": "Afet anında en yakın güvenli toplanma alanına yürüyüş rotası, açık hastane ve yol kapalı bildirimi.",
+  "lang": "tr",
+  "start_url": "/vatandas/",
+  "scope": "/vatandas/",
+  "display": "standalone",
+  "background_color": "#f5f6f2",
+  "theme_color": "#14532d",
+  "icons": [
+    { "src": "/vatandas/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/vatandas/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

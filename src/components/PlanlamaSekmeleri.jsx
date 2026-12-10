@@ -3,8 +3,11 @@ import { api } from '../api'
 import { sayi } from '../bicim'
 import Gosterge from './Gosterge'
 import Tablo from './Tablo'
+import KirilganGruplar from './KirilganGruplar'
+import BildirimYonetimi from './BildirimYonetimi'
 
-const SEKMELER = ['Toplanma alanı kapasitesi', 'Hastane kapasitesi', 'Afet sonrası yol kapanması', 'Yeni tesis yeri önerisi']
+const SEKMELER = ['Toplanma alanı kapasitesi', 'Hastane kapasitesi', 'Afet sonrası yol kapanması', 'Yeni tesis yeri önerisi',
+  'Kırılgan gruplar', 'Vatandaş bildirimleri']
 const SIDDET = { Hafif: 0.5, Orta: 1.0, Şiddetli: 1.5 }
 
 function useIslem() {
@@ -40,6 +43,11 @@ export default function PlanlamaSekmeleri(p) {
         {sekme === 1 && <Hastane {...p} />}
         {sekme === 2 && <Afet {...p} />}
         {sekme === 3 && <YerOneri {...p} />}
+        {sekme === 4 && <Kirilgan {...p} />}
+        {sekme === 5 && (
+          <BildirimYonetimi bilgi={p.bilgi} liste={p.bildirimListe} setListe={p.setBildirimListe}
+            haritada={p.bildirimGoster} setHaritada={p.setBildirimGoster} onParcalariKapat={p.onParcalariKapat} />
+        )}
       </div>
     </section>
   )
@@ -113,8 +121,11 @@ function Toplanma({ kapali, saat, toplanmaSonuc: r, setToplanmaSonuc }) {
   )
 }
 
-function Hastane({ kapali, saat, nufusVar, hastaneSonuc: r, setHastaneSonuc }) {
+function Hastane({ kapali, saat, nufusVar, bilgi, hastaneSonuc: r, setHastaneSonuc }) {
   const islem = useIslem()
+  const hasar = bilgi.hasar || {}
+  const ibbVar = hasar.var && hasar.yarali_var
+  const [kaynak, setKaynak] = useState(ibbVar ? 'ibb' : 'oran')
   const [talep, setTalep] = useState(0.5)
   const [bos, setBos] = useState(30)
   const [yataklar, setYataklar] = useState([])
@@ -128,7 +139,7 @@ function Hastane({ kapali, saat, nufusVar, hastaneSonuc: r, setHastaneSonuc }) {
     try { setYataklar(await api.yataklariKaydet(yataklar)); setKayit('Kaydedildi.') } catch (e) { setKayit(e.message) }
   }
   const hesapla = () => islem.calistir(async () => setHastaneSonuc(await api.hastane({
-    kapali, saat, talep_yuzde: talep, bos_yuzde: bos,
+    kapali, saat, talep_yuzde: talep, bos_yuzde: bos, talep_kaynagi: kaynak,
     yataklar: Object.fromEntries(yataklar.map((y) => [y.dugum, y.yatak])),
   })))
   const o = r?.ozet
@@ -138,10 +149,27 @@ function Hastane({ kapali, saat, nufusVar, hastaneSonuc: r, setHastaneSonuc }) {
       <p className="not">Hastaneye ihtiyaç duyan herkes en yakın hastaneye gider; dolunca bir sonraki en yakın
         hastaneye yönlenir. Hastaneye yakın olan önce yatağı alır. Haritada hastanelerin çevresindeki halka
         doluluğu gösterir.</p>
+      <label>Hastaneye ihtiyaç duyan kişi sayısı</label>
+      <div className="secim yatay">
+        <label><input type="radio" checked={kaynak === 'oran'} onChange={() => setKaynak('oran')} /> Nüfusun belli bir oranı (varsayım)</label>
+        <label title={ibbVar ? '' : 'İBB deprem senaryosu dosyası yok'}>
+          <input type="radio" checked={kaynak === 'ibb'} disabled={!ibbVar} onChange={() => setKaynak('ibb')} /> İBB deprem senaryosu ağır yaralı tahmini
+        </label>
+      </div>
+      {!ibbVar && (
+        <p className="not">İBB tahmini için İBB Açık Veri Portalı'ndaki “Deprem Senaryosu Analiz Sonuçları” dosyasını
+          backend'de <code>{hasar.dosya || 'veri/deprem_senaryosu.csv'}</code> olarak kaydedin.</p>
+      )}
       <div className="iki-kolon">
         <div>
-          <label>Hastaneye ihtiyaç duyan nüfus: %{talep.toLocaleString('tr-TR')} <span className="soluk">(varsayım)</span></label>
-          <input type="range" min="0.1" max="5" step="0.1" value={talep} onChange={(e) => setTalep(Number(e.target.value))} />
+          {kaynak === 'oran' ? (
+            <>
+              <label>Hastaneye ihtiyaç duyan nüfus: %{talep.toLocaleString('tr-TR')} <span className="soluk">(varsayım)</span></label>
+              <input type="range" min="0.1" max="5" step="0.1" value={talep} onChange={(e) => setTalep(Number(e.target.value))} />
+            </>
+          ) : (
+            <p className="not">İlçede ağır yaralı tahmini: <b>{sayi(hasar.agir_yarali)}</b> kişi (mahalle mahalle dağıtılır).</p>
+          )}
         </div>
         <div>
           <label>Afet anında boş yatak oranı: %{bos} <span className="soluk">(varsayım)</span></label>
@@ -175,7 +203,7 @@ function Hastane({ kapali, saat, nufusVar, hastaneSonuc: r, setHastaneSonuc }) {
       {o && (
         <>
           <div className="gostergeler">
-            <Gosterge baslik="Hastaneye ihtiyaç duyan" deger={sayi(o.talep)} />
+            <Gosterge baslik="Hastaneye ihtiyaç duyan" deger={sayi(o.talep)} aciklama={r.talep_kaynagi} />
             <Gosterge baslik="Boş yatak (toplam)" deger={sayi(o.bos_yatak)} />
             <Gosterge baslik="Yatak bulamayan" deger={sayi(o.acikta)} aciklama={`%${o.acikta_yuzde}`} />
             <Gosterge baslik="Yatağa ort. süre" deger={`${sayi(o.ort_sure_kapasiteli, 1)} dk`}
@@ -190,8 +218,10 @@ function Hastane({ kapali, saat, nufusVar, hastaneSonuc: r, setHastaneSonuc }) {
   )
 }
 
-function Afet({ kapali, saat, nufusVar, afetSonuc: r, setAfetSonuc, riskGoster, setRiskGoster }) {
+function Afet({ kapali, saat, nufusVar, bilgi, afetSonuc: r, setAfetSonuc, riskGoster, setRiskGoster }) {
   const islem = useIslem()
+  const hasar = bilgi.hasar || {}
+  const [hasarKullan, setHasarKullan] = useState(!!hasar.var)
   const [siddet, setSiddet] = useState('Orta')
   const [tekrar, setTekrar] = useState(15)
   const birim = nufusVar ? 'nüfus' : 'kavşak'
@@ -215,12 +245,24 @@ function Afet({ kapali, saat, nufusVar, afetSonuc: r, setAfetSonuc, riskGoster, 
         </div>
       </div>
       <label className="kutu"><input type="checkbox" checked={riskGoster} onChange={(e) => setRiskGoster(e.target.checked)} /> Kapanma riski yüksek yolları haritada göster</label>
-      <button onClick={() => islem.calistir(async () => setAfetSonuc(await api.afet({ kapali, saat, siddet: SIDDET[siddet], tekrar })))}>
+      <label className="kutu">
+        <input type="checkbox" checked={hasarKullan && !!hasar.var} disabled={!hasar.var} onChange={(e) => setHasarKullan(e.target.checked)} />
+        İBB deprem senaryosundaki mahalle hasar oranlarını kullan
+      </label>
+      {hasar.var
+        ? <p className="not">Ağır ve çok ağır hasarlı bina sayısı ilçe ortalamasından yüksek mahallelerde yollar daha sık kapanır
+          (çarpan aşırı değerlere karşı sınırlandırılır). {hasar.mahalle_sayisi} mahalle eşleşti.</p>
+        : <p className="not">İBB deprem hasar tahmini için “Deprem Senaryosu Analiz Sonuçları” dosyasını backend'de
+          {' '}<code>{hasar.dosya || 'veri/deprem_senaryosu.csv'}</code> olarak kaydedin.</p>}
+      <button onClick={() => islem.calistir(async () => setAfetSonuc(await api.afet({
+        kapali, saat, siddet: SIDDET[siddet], tekrar, hasar_kullan: hasarKullan && !!hasar.var,
+      })))}>
         Afet simülasyonunu çalıştır
       </button>
       <Durum islem={islem} />
       {o && (
         <>
+          {r.hasar_kaynagi && <p className="not">Hasar verisi: {r.hasar_kaynagi}.</p>}
           {!r.bina_var && <p className="mesaj uyari">Bina verisi yok: bina etkisi orta kabul edildi (<code>veri_indir.py --bina</code> önerilir).</p>}
           <div className="gostergeler">
             <Gosterge baslik="Ort. kapanan yol" deger={`%${sayi(o.ort_kapali_yol_yuzde, 1)}`} />
@@ -266,5 +308,13 @@ function YerOneri({ kapali, saat, nufusVar, oneriSonuc: r, setOneriSonuc }) {
       {r?.sorun && <p className="mesaj uyari">{r.sorun}</p>}
       {satirlar?.length > 0 && <><h3>Önerilen yerler (haritada mor yıldız)</h3><Tablo satirlar={satirlar} /></>}
     </>
+  )
+}
+
+function Kirilgan({ kapali, saat, bilgi, kirilganSonuc, setKirilganSonuc, kirilganGoster, setKirilganGoster }) {
+  const islem = useIslem()
+  return (
+    <KirilganGruplar kapali={kapali} saat={saat} bilgi={bilgi} islem={islem} sonuc={kirilganSonuc} setSonuc={setKirilganSonuc}
+      haritada={kirilganGoster} setHaritada={setKirilganGoster} />
   )
 }

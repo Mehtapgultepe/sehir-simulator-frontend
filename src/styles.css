@@ -304,3 +304,32 @@ summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 .hosgeldin h2 { margin-top: 0; }
 .hosgeldin ol { padding-left: 20px; line-height: 1.6; font-size: 14px; }
 .hosgeldin .satir { gap: 8px; margin-top: 12px; }
+
+/* ---- Kırılgan gruplar, vatandaş bildirimleri, hastane bağımlılığı, yönetici özeti (yeni sınıflar) ---- */
+.renk-olcegi { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--soluk); margin: 2px 0 6px; }
+.renk-olcegi i { display: inline-block; width: 22px; height: 12px; border-radius: 2px; }
+.anahtar-satiri input { flex: 1; min-width: 0; }
+.bildirim-listesi { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.bildirim-listesi li { background: var(--kart); border: 1px solid var(--cizgi); border-left: 4px solid #b45309; border-radius: 8px; padding: 10px 12px; }
+.bildirim-listesi li.bildirim-onaylandi { border-left-color: var(--iyi); }
+.bildirim-listesi li.bildirim-reddedildi { border-left-color: #8a8f98; opacity: 0.8; }
+.bildirim-ust { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.durum-etiketi { margin-left: auto; font-size: 11.5px; padding: 1px 8px; border-radius: 10px; background: #fff1cf; color: #5c3d00; }
+.durum-etiketi.onaylandi { background: #e3f1e5; color: var(--iyi); }
+.durum-etiketi.reddedildi { background: #eceef1; color: var(--soluk); }
+.bildirim-metin { margin: 4px 0; font-size: 13.5px; overflow-wrap: anywhere; }
+.bildirim-foto { display: block; max-width: 100%; max-height: 220px; border-radius: 6px; margin: 6px 0; }
+.bildirim-eylem { flex-wrap: wrap; margin-top: 6px; }
+.bildirim-eylem input { flex: 1 1 160px; min-width: 0; }
+button.tehlike { background: var(--kotu); }
+.ozet-metni { margin-top: 10px; font-size: 14px; line-height: 1.55; }
+.ozet-metni p { margin: 0 0 8px; }
+.ozet-metni ul { margin: 4px 0 8px; padding-left: 20px; }
+.ozet-metni .satir { align-items: center; justify-content: space-between; }
+.vatandas-qr { display: flex; gap: 14px; align-items: flex-start; }
+.vatandas-qr img { flex-shrink: 0; border: 1px solid var(--cizgi); border-radius: 6px; background: #fff; }
+.vatandas-qr p { margin: 0 0 6px; overflow-wrap: anywhere; }
+.ikon-bildirim { color: #fff; border-radius: 50%; border: 2px solid #fff; font-size: 13px; box-shadow: 0 0 2px #0008; background: #b45309; }
+.ikon-bildirim.onaylandi { background: #111111; }
+.ikon-bildirim.reddedildi { background: #8a8f98; }
+.hastane-secimi select { flex: 1; min-width: 0; width: 100%; }

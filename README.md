@@ -9,8 +9,12 @@ npm run dev        # http://localhost:5173  (/api istekleri localhost:8000'e gid
 ```
 Backend başka adresteyse: `VITE_PROXY_HEDEF=http://adres:8000 npm run dev` (varsayılan: http://127.0.0.1:8000)
 
+İki sayfa: planlama arayüzü (`/`) ve telefon için vatandaş sayfası (`/vatandas/`: en yakın toplanma alanına
+yürüyüş rotası, yol kapalı bildirimi, çevrimdışı çalışır; ana ekrana eklenebilir).
+
 ## Yapı
 - `src/App.jsx` – durum yönetimi ve sayfa düzeni
 - `src/api.js` – tüm API çağrıları
-- `src/components/` – `Harita`, `UstPanel`, `SenaryoPaneli`, `Gostergeler`, `PlanlamaSekmeleri`, `Analizler`, `RaporButonu`, `Tablo`
+- `src/components/` – `Harita`, `UstPanel`, `SenaryoPaneli`, `Gostergeler`, `PlanlamaSekmeleri`, `KirilganGruplar`, `BildirimYonetimi`, `Analizler`, `HastaneBagimlilik`, `YoneticiOzeti`, `RaporButonu`, `Tablo`
+- `vatandas/index.html`, `src/vatandas/` – vatandaş sayfası · `public/vatandas/` – service worker, manifest, ikonlar
 - `Dockerfile` + `nginx.conf` – üretim derlemesi
