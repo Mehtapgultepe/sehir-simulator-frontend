@@ -1,0 +1,37 @@
+/* Saha görevlisi sayfası: vatandaş sayfasının stilleri + birkaç ek */
+.g-sekmeler { display: grid; grid-template-columns: 1fr 1fr; background: var(--v-koyu); padding: 0 12px; gap: 6px; }
+.g-sekmeler button {
+  min-height: 46px; border: 0; background: none; color: #bfd0c4; font: inherit; font-weight: 600; cursor: pointer;
+  border-bottom: 4px solid transparent;
+}
+.g-sekmeler button.secili { color: #fff; border-bottom-color: #4ade80; }
+.g-panel { flex: 1; max-width: 640px; width: 100%; margin: 0 auto; border-top: 0; }
+.g-form { display: flex; flex-direction: column; gap: 10px; }
+.g-secim, .g-sayi, .g-metin {
+  min-height: 48px; padding: 10px 12px; border: 2px solid var(--v-cizgi); border-radius: 10px;
+  font: inherit; background: #fff; width: 100%;
+}
+.g-sayi { font-size: 20px; font-weight: 700; }
+.g-iki { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+.g-ihtiyaclar { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.g-ihtiyac { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.g-ihtiyac > span { flex: 1; }
+.g-duzey { display: grid; grid-template-columns: repeat(3, 72px); gap: 4px; }
+.g-duzey button {
+  min-height: 44px; border: 2px solid var(--v-cizgi); background: var(--v-kart); color: var(--v-koyu);
+  border-radius: 8px; font: inherit; font-size: 14px; cursor: pointer;
+}
+.g-duzey button.d0.secili { border-color: var(--v-yesil); background: #e7f5ec; font-weight: 700; }
+.g-duzey button.d1.secili { border-color: var(--v-turuncu); background: #fff1cf; font-weight: 700; }
+.g-duzey button.d2.secili { border-color: var(--v-kirmizi); background: #b91c1c; color: #fff; font-weight: 700; }
+.g-ak { display: flex; flex-direction: column; gap: 8px; }
+.g-ak-ust { display: flex; gap: 12px; align-items: center; }
+.g-puan {
+  flex: 0 0 auto; min-width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  background: var(--v-koyu); color: #fff; font-weight: 800; font-size: 20px;
+}
+.g-mahsur { border: 2px solid var(--v-kirmizi); }
+.g-mahsur .g-puan { background: var(--v-kirmizi); }
+.g-tamamlandi { opacity: 0.75; }
+.g-metin-blok { margin: 0; white-space: pre-wrap; }
+@media (max-width: 380px) { .g-duzey { grid-template-columns: repeat(3, 60px); } }

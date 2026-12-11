@@ -51,6 +51,13 @@ function pilotSatirlari(o) {
   ekle('Dolu işaretli toplanma alanı', o.saha.dolu_alan)
   ekle('Kapalı işaretli toplanma alanı', o.saha.kapali_alan)
   ekle('Aktif duyuru', o.saha.aktif_duyuru)
+  ekle('İhtiyaç bildiren toplanma alanı', o.saha.ihtiyac_raporlu_alan)
+  ekle('Anlık uyarı abonesi', o.saha.anlik_uyari_abone)
+  ekle('Arama-kurtarma: ekip bekleyen', o.arama_kurtarma.yeni)
+  ekle('Arama-kurtarma: atandı / müdahalede', `${o.arama_kurtarma.atandi} / ${o.arama_kurtarma.mudahalede}`)
+  ekle('Arama-kurtarma: tamamlanan', o.arama_kurtarma.tamamlandi)
+  ekle('Arama-kurtarma: ekip atama medyan (dk)', o.arama_kurtarma.atama_medyan_dk)
+  ekle('Arama-kurtarma: tamamlanma medyan (dk)', o.arama_kurtarma.tamamlama_medyan_dk)
   return s
 }
 function hosgeldinGorulduMu() {
@@ -112,6 +119,8 @@ export default function App() {
   const [bildirimGoster, setBildirimGoster] = useState(true)
   const [pilotVeri, setPilotVeri] = useState(null)
   const [alanDurumlari, setAlanDurumlari] = useState(null)
+  const [ihtiyacVeri, setIhtiyacVeri] = useState(null)
+  const [akVeri, setAkVeri] = useState(null)
   const [duyuruListe, setDuyuruListe] = useState(null)
 
   // Backend yeni açıldıysa yol ağı birkaç saniye içinde yüklenir: hata verince hemen pes etme, 2 dk boyunca yeniden dene
@@ -345,6 +354,16 @@ export default function App() {
     'Toplanma alanı durumu': alanDurumlari?.filter((a) => a.durum !== 'acik').map((a) => ({
       Alan: a.ad, Durum: a.durum, Not: a.not, Zaman: a.zaman, Enlem: a.konum[0], Boylam: a.konum[1],
     })),
+    'Toplanma alanı ihtiyaçları': ihtiyacVeri?.alanlar?.filter((a) => a.zaman).map((a) => ({
+      Alan: a.ad, Durum: a.durum, Kişi: a.kisi, Kapasite: a.kapasite_kisi, 'Doluluk (%)': a.doluluk, 'Bakım gereken': a.kirilgan,
+      ...Object.fromEntries(Object.entries(ihtiyacVeri.kategoriler).map(([k, ad]) => [ad, ihtiyacVeri.duzeyler[a.ihtiyaclar[k] ?? 0]])),
+      Not: a.not, Güncelleme: a.zaman, Enlem: a.konum[0], Boylam: a.konum[1],
+    })),
+    'Arama-kurtarma': akVeri?.bildirimler?.map((b) => ({
+      Öncelik: b.oncelik, Durum: akVeri.durumlar[b.ak_durum], Ekip: b.ekip || '', 'Enkaz altında kalan': b.mahsur || '',
+      Bildirim: b.olusturma, 'Son güncelleme': b.ak_gecmis?.length ? b.ak_gecmis[b.ak_gecmis.length - 1].zaman : '',
+      Yol: b.yol_adi, Enlem: b.lat, Boylam: b.lon, Açıklama: b.aciklama, 'Puan gerekçesi': (b.gerekce || []).join('; '),
+    })),
     Duyurular: duyuruListe?.map((d) => ({
       Yayın: d.olusturma, Bitiş: d.bitis || 'süresiz', Seviye: d.seviye, Aktif: d.aktif, Metin: d.metin,
     })),
@@ -400,6 +419,7 @@ export default function App() {
                 onParcalariKapat={parcalariKapat} onParcalariAc={parcalariAc}
                 pilotVeri={pilotVeri} setPilotVeri={setPilotVeri}
                 alanDurumlari={alanDurumlari} setAlanDurumlari={setAlanDurumlari}
+                ihtiyacVeri={ihtiyacVeri} setIhtiyacVeri={setIhtiyacVeri} akVeri={akVeri} setAkVeri={setAkVeri}
                 duyuruListe={duyuruListe} setDuyuruListe={setDuyuruListe}
               />
             </div>

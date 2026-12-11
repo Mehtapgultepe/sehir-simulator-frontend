@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../api'
 import Tatbikat from './Tatbikat'
+import IhtiyacTablosu from './IhtiyacTablosu'
 
 const DURUMLAR = { acik: 'Açık', dolu: 'Dolu', kapali: 'Kapalı' }
 const SEVIYELER = { bilgi: 'Bilgi', uyari: 'Uyarı', acil: 'Acil' }
@@ -9,7 +10,8 @@ const zaman = (s) => (s ? new Date(s).toLocaleString('tr-TR', { day: 'numeric', 
 const GOSTERILEN = 40
 
 // Afet anında saha yönetimi: toplanma alanı durumu (vatandaş rotaları dolu/kapalı alana gitmez) ve vatandaşa duyuru
-export default function SahaYonetimi({ alanlar, setAlanlar, duyurular, setDuyurular, saat, onParcalariKapat, onParcalariAc }) {
+export default function SahaYonetimi({ alanlar, setAlanlar, duyurular, setDuyurular, saat, onParcalariKapat, onParcalariAc,
+  ihtiyac, setIhtiyac }) {
   const [hata, setHata] = useState(null)
   const [mesaj, setMesaj] = useState(null)
   const [ara, setAra] = useState('')
@@ -94,6 +96,8 @@ export default function SahaYonetimi({ alanlar, setAlanlar, duyurular, setDuyuru
           })}
         </ul>
       )}
+
+      <IhtiyacTablosu veri={ihtiyac} setVeri={setIhtiyac} />
 
       <h3>Toplanma alanı durumu <span className="soluk">· {isaretli} alan dolu / kapalı</span></h3>
       <input type="search" placeholder="Alan adı ara" value={ara} onChange={(e) => setAra(e.target.value)} />

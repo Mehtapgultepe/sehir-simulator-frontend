@@ -7,6 +7,7 @@ import { fotoKucult, kuyruk } from './depo'
 export default function BildirimFormu({ nokta, turler, cevrimici, onKonum, onHaritadan, onBitti, onKapat }) {
   const t = useT()
   const [tur, setTur] = useState('yol_kapali')
+  const [mahsur, setMahsur] = useState(null)
   const [aciklama, setAciklama] = useState('')
   const [foto, setFoto] = useState(null)
   const [gonderiliyor, setGonderiliyor] = useState(false)
@@ -21,6 +22,7 @@ export default function BildirimFormu({ nokta, turler, cevrimici, onKonum, onHar
   const gonder = async () => {
     if (!nokta) { setHata(t('onceKonum')); return }
     const govde = { lat: nokta.lat, lon: nokta.lng, tur, aciklama: aciklama.trim(), foto }
+    if (tur === 'enkaz') govde.mahsur = mahsur || 'bilinmiyor'
     setGonderiliyor(true); setHata(null)
     try {
       await api.bildirimGonder(govde)
@@ -54,6 +56,18 @@ export default function BildirimFormu({ nokta, turler, cevrimici, onKonum, onHar
             <label key={k} className="v-secenek"><input type="radio" name="tur" checked={tur === k} onChange={() => setTur(k)} /> {t(`tur_${k}`)}</label>
           ))}
         </fieldset>
+
+        {tur === 'enkaz' && (
+          <fieldset className="v-alan">
+            <legend className="v-etiket">{t('mahsurSoru')}</legend>
+            <div className="v-satir">
+              {['evet', 'hayir', 'bilinmiyor'].map((k) => (
+                <label key={k} className="v-secenek"><input type="radio" name="mahsur" checked={mahsur === k} onChange={() => setMahsur(k)} /> {t(`mahsur_${k}`)}</label>
+              ))}
+            </div>
+            <p className="v-not">{t('mahsurNot')}</p>
+          </fieldset>
+        )}
 
         <label className="v-alan">
           <span className="v-etiket">{t('kisaAciklama')}</span>

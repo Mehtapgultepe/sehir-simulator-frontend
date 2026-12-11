@@ -99,10 +99,17 @@ export const api = {
   tatbikat: () => json('/tatbikat'),
   tatbikatBaslat: (g) => json('/tatbikat/baslat', { method: 'POST', govde: g, yonetici: true }),
   tatbikatBitir: () => json('/tatbikat/bitir', { method: 'POST', yonetici: true }),
+  // saha: toplanma alanı ihtiyaçları ve arama-kurtarma (görevli ya da yönetici anahtarı)
+  ihtiyacTablosu: () => json('/ihtiyac', { yonetici: true }),
+  ihtiyacBildir: (dugum, g) => json(`/ihtiyac/${dugum}`, { method: 'POST', govde: g, yonetici: true }),
+  aramaKurtarma: (durum) => json(`/arama-kurtarma${durum ? `?durum=${durum}` : ''}`, { yonetici: true }),
+  aramaKurtarmaGuncelle: (kimlik, g) => json(`/arama-kurtarma/${encodeURIComponent(kimlik)}`,
+    { method: 'PUT', govde: g, yonetici: true }),
 }
 
 // Arayüzün ana sayfasına göre vatandaş sayfasının adresi (QR ve bağlantı için)
 export const vatandasAdresi = () => new URL('vatandas/', window.location.origin + import.meta.env.BASE_URL).href
+export const gorevliAdresi = () => new URL('gorevli/', window.location.origin + import.meta.env.BASE_URL).href
 
 // Adres arama: OpenStreetMap Nominatim (yalnızca ilçe kutusu içinde, en fazla 5 sonuç)
 export async function adresAra(metin, merkez) {

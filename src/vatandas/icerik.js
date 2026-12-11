@@ -85,6 +85,7 @@ export const GIZLILIK = {
       ]],
       ['“Yol kapalı” bildirimleri', [
         'Bildirdiğiniz noktanın konumu, türü, açıklaması ve isteğe bağlı fotoğraf, yetkililerin inceleyip onaylaması için saklanır.',
+        'Enkaz bildirimlerinde “enkaz altında kalan olabilir mi” yanıtınız ve bildirim, arama-kurtarma ekipleriyle paylaşılır.',
         'Fotoğrafın içindeki konum ve cihaz bilgileri (EXIF) gönderilmeden önce silinir.',
         `Kötüye kullanımı önlemek için bağlantı adresiniz en fazla ${p.dk} dakika yalnız bellekte tutulur, kaydedilmez.`,
       ]],
@@ -113,6 +114,7 @@ export const GIZLILIK = {
       ]],
       ['Blocked road reports', [
         'The location, type, description and optional photo of your report are stored so the authorities can review and confirm it.',
+        'For debris reports, your answer to “could someone be trapped” and the report are shared with search and rescue teams.',
         'Location and device data (EXIF) inside the photo are removed before it is sent.',
         `To prevent misuse, your connection address is kept only in memory for at most ${p.dk} minutes and is not stored.`,
       ]],
@@ -141,6 +143,7 @@ export const GIZLILIK = {
       ]],
       ['بلاغات الطرق المغلقة', [
         'يُحفظ موقع البلاغ ونوعه ووصفه والصورة الاختيارية لكي تراجعها السلطات وتؤكدها.',
+        'في بلاغات الركام، تُشارك إجابتك عن «هل يمكن أن يكون أحد عالقًا» والبلاغ مع فرق البحث والإنقاذ.',
         'تُحذف بيانات الموقع والجهاز (EXIF) من الصورة قبل إرسالها.',
         `لمنع إساءة الاستخدام، يُحتفظ بعنوان اتصالك في الذاكرة فقط لمدة أقصاها ${p.dk} دقيقة ولا يُحفظ.`,
       ]],

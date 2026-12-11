@@ -85,6 +85,17 @@ export default function PilotOlcumleri({ veri, setVeri }) {
               aciklama="Acil duyuruları telefonda alan" />
           </div>
 
+          <h3>Saha ve arama-kurtarma</h3>
+          <div className="gostergeler">
+            <Gosterge baslik="İhtiyaç bildiren alan" deger={sayi(o.saha.ihtiyac_raporlu_alan)}
+              aciklama="Görevlisi saha sayfasından durum gönderen toplanma alanı" />
+            <Gosterge baslik="Enkaz bildirimi (ekip bekleyen)" deger={sayi(o.arama_kurtarma.yeni)}
+              aciklama={`${sayi(o.arama_kurtarma.atandi)} atandı · ${sayi(o.arama_kurtarma.mudahalede)} müdahalede`} />
+            <Gosterge baslik="Tamamlanan" deger={sayi(o.arama_kurtarma.tamamlandi)} />
+            <Gosterge baslik="Ekip atama (medyan)" deger={o.arama_kurtarma.atama_medyan_dk == null ? '—' : `${sayi(o.arama_kurtarma.atama_medyan_dk, 1)} dk`}
+              aciklama={o.arama_kurtarma.tamamlama_medyan_dk == null ? '' : `Tamamlanma medyanı ${sayi(o.arama_kurtarma.tamamlama_medyan_dk, 1)} dk`} />
+          </div>
+
           <h3>Kullanıcı geri bildirimi <span className="soluk">· {sayi(g.toplam)} yanıt</span></h3>
           {g.toplam === 0 && <p className="not">Henüz anket yanıtı yok. Vatandaş sayfasında rota gösterildikten sonra anket önerilir.</p>}
           {g.toplam > 0 && (

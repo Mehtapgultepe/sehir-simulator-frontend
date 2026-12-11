@@ -350,3 +350,11 @@ button.tehlike { background: var(--kotu); }
 .tatbikat-kart { border: 2px solid #d97706; background: #fffbeb; border-radius: 10px; padding: 10px 14px; margin: 10px 0; }
 .tatbikat-kart h3 { margin-top: 2px; }
 .tatbikat-kart .gostergeler { margin: 8px 0; }
+
+/* Arama-kurtarma koordinasyonu */
+.bildirim-listesi li.ak-mahsur { border-left-color: var(--kotu); border-left-width: 6px; }
+.ak-puan {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 24px; padding: 0 6px;
+  border-radius: 6px; background: #2b2f36; color: #fff; font-weight: 700; font-size: 13px;
+}
+.ak-mahsur .ak-puan { background: var(--kotu); }

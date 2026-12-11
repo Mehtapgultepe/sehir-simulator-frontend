@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
-import { vatandasAdresi } from '../api'
+import { gorevliAdresi, vatandasAdresi } from '../api'
 import { RENKLER } from '../bicim'
 
 // Vatandaş sayfasının QR kodu: sunumda ve afişte telefonla okutulur
@@ -43,7 +43,8 @@ export default function YardimPaneli({ bilgi }) {
           <li><b>Afet planlama araçları:</b> toplanma alanı (büyüklükler düzenlenebilir) ve hastane kapasitesi, afet sonrası yol kapanması, yeni tesis yeri önerisi.</li>
           <li><b>Kırılgan gruplar:</b> 65 yaş üstü nüfusu yüksek ve toplanma alanına uzak mahalleler (Planlama sekmesi).</li>
           <li><b>Vatandaş bildirimleri:</b> vatandaşların gönderdiği kapalı yolları inceleyin, onaylayın; onaylananlar rotalardan çıkar ve senaryoya eklenebilir.</li>
-          <li><b>Saha yönetimi:</b> afet anında toplanma alanlarını dolu / kapalı işaretleyin (vatandaş rotaları oraya gitmez), vatandaşlara duyuru yayınlayın.</li>
+          <li><b>Saha yönetimi:</b> afet anında toplanma alanlarını dolu / kapalı işaretleyin (vatandaş rotaları oraya gitmez), vatandaşlara duyuru yayınlayın, alan görevlilerinden gelen kişi sayısı ve ihtiyaçları (su, gıda, çadır, ilaç…) izleyin.</li>
+          <li><b>Arama-kurtarma:</b> enkaz bildirimleri öncelik puanıyla sıralanır (enkaz altında kalan olabilir mi, aynı yerden kaç bildirim, çevredeki nüfus); ekip atayın, durumu izleyin.</li>
           <li><b>Pilot ve geri bildirim:</b> vatandaş sayfasının hızı, rota bulunma oranı, bildirim karar süresi ve kullanıcı anketi sonuçları.</li>
           <li><b>Analizler:</b> kritik yollar, hastane bağımlılığı (bir hastane devre dışı kalırsa ne olur, ona giden kritik yollar), dayanıklılık eğrisi, 24 saatlik erişim.</li>
           <li><b>Rapor:</b> yönetici özeti oluşturun; ekrandaki tüm tabloları Excel olarak indirin. Tahliye rotası seçiliyse rotalar da (süre, uzunluk, rota noktaları) eklenir.</li>
@@ -52,6 +53,12 @@ export default function YardimPaneli({ bilgi }) {
       <div className="bolum">
         <h3>Vatandaş sayfası</h3>
         <VatandasQR />
+      </div>
+      <div className="bolum">
+        <h3>Saha görevlisi sayfası</h3>
+        <p className="not">Toplanma alanı görevlileri ve arama-kurtarma ekipleri için telefon sayfası:{' '}
+          <a href={gorevliAdresi()} target="_blank" rel="noreferrer">{gorevliAdresi()}</a>. Backend'de GOREVLI_ANAHTARI
+          verilmişse bu anahtarla (ya da yönetici anahtarıyla) açılır.</p>
       </div>
       <div className="bolum">
         <h3>Harita renkleri</h3>
