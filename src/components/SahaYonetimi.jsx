@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api } from '../api'
+import Tatbikat from './Tatbikat'
 
 const DURUMLAR = { acik: 'Açık', dolu: 'Dolu', kapali: 'Kapalı' }
 const SEVIYELER = { bilgi: 'Bilgi', uyari: 'Uyarı', acil: 'Acil' }
@@ -8,7 +9,7 @@ const zaman = (s) => (s ? new Date(s).toLocaleString('tr-TR', { day: 'numeric', 
 const GOSTERILEN = 40
 
 // Afet anında saha yönetimi: toplanma alanı durumu (vatandaş rotaları dolu/kapalı alana gitmez) ve vatandaşa duyuru
-export default function SahaYonetimi({ alanlar, setAlanlar, duyurular, setDuyurular }) {
+export default function SahaYonetimi({ alanlar, setAlanlar, duyurular, setDuyurular, saat, onParcalariKapat, onParcalariAc }) {
   const [hata, setHata] = useState(null)
   const [mesaj, setMesaj] = useState(null)
   const [ara, setAra] = useState('')
@@ -16,6 +17,7 @@ export default function SahaYonetimi({ alanlar, setAlanlar, duyurular, setDuyuru
   const [metin, setMetin] = useState('')
   const [seviye, setSeviye] = useState('bilgi')
   const [sure, setSure] = useState('6')
+  const [uyariGonder, setUyariGonder] = useState(true)
 
   const yukle = useCallback(async () => {
     try {
@@ -35,8 +37,10 @@ export default function SahaYonetimi({ alanlar, setAlanlar, duyurular, setDuyuru
   const duyuruYayinla = async (e) => {
     e.preventDefault()
     try {
-      await api.duyuruEkle({ metin: metin.trim(), seviye, sure_saat: sure ? Number(sure) : null })
-      setMetin(''); setMesaj('Duyuru yayınlandı: vatandaş sayfasında en geç 1 dakikada görünür.'); yukle()
+      const d = await api.duyuruEkle({ metin: metin.trim(), seviye, sure_saat: sure ? Number(sure) : null, uyari_gonder: uyariGonder })
+      setMetin('')
+      setMesaj(`Duyuru yayınlandı: vatandaş sayfasında en geç 1 dakikada görünür.${d.uyari_gonderilen ? ` ${d.uyari_gonderilen} telefona anlık uyarı gönderiliyor.` : ''}`)
+      yukle()
     } catch (er) { setHata(er.message) }
   }
   const duyuruKaldir = async (id) => {
@@ -57,6 +61,8 @@ export default function SahaYonetimi({ alanlar, setAlanlar, duyurular, setDuyuru
       {hata && <p className="mesaj hata">{hata}</p>}
       {mesaj && <p className="mesaj basari">{mesaj}</p>}
 
+      <Tatbikat saat={saat} onParcalariKapat={onParcalariKapat} onParcalariAc={onParcalariAc} onDegisti={yukle} />
+
       <h3>Duyuru yayınla</h3>
       <form className="duyuru-formu" onSubmit={duyuruYayinla}>
         <textarea rows={2} maxLength={280} value={metin} onChange={(e) => setMetin(e.target.value)}
@@ -70,6 +76,7 @@ export default function SahaYonetimi({ alanlar, setAlanlar, duyurular, setDuyuru
           </select>
           <button type="submit" disabled={!metin.trim()}>Yayınla</button>
         </div>
+        <label className="kutu"><input type="checkbox" checked={uyariGonder} onChange={(e) => setUyariGonder(e.target.checked)} /> Abone telefonlara anlık uyarı olarak da gönder</label>
       </form>
       {duyurular?.length > 0 && (
         <ul className="bildirim-listesi">

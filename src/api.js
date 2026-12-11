@@ -23,7 +23,9 @@ async function istek(yol, { method = 'GET', govde, yonetici = false } = {}) {
       const j = await yanit.json()
       if (j.detail) mesaj = typeof j.detail === 'string' ? j.detail : JSON.stringify(j.detail)
     } catch (e) { /* gövde JSON değil */ }
-    throw new Error(mesaj)
+    const hata = new Error(mesaj)
+    hata.durum = yanit.status  // arayüz bilinen durumlara kendi dilinde ileti gösterebilsin
+    throw hata
   }
   return yanit
 }
@@ -90,6 +92,13 @@ export const api = {
   duyurular: (hepsi = false) => json(`/duyurular${hepsi ? '?hepsi=true' : ''}`),
   duyuruEkle: (g) => json('/duyurular', { method: 'POST', govde: g, yonetici: true }),
   duyuruSil: (kimlik) => json(`/duyurular/${encodeURIComponent(kimlik)}`, { method: 'DELETE', yonetici: true }),
+  // telefona anlık uyarı ve tatbikat
+  uyariAnahtari: () => json('/anlik-uyari/anahtar'),
+  abonelik: (abonelik, dil) => post('/anlik-uyari/abonelik', { abonelik, dil }),
+  abonelikSil: (endpoint) => post('/anlik-uyari/abonelik-sil', { endpoint }),
+  tatbikat: () => json('/tatbikat'),
+  tatbikatBaslat: (g) => json('/tatbikat/baslat', { method: 'POST', govde: g, yonetici: true }),
+  tatbikatBitir: () => json('/tatbikat/bitir', { method: 'POST', yonetici: true }),
 }
 
 // Arayüzün ana sayfasına göre vatandaş sayfasının adresi (QR ve bağlantı için)

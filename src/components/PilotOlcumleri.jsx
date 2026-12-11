@@ -81,6 +81,8 @@ export default function PilotOlcumleri({ veri, setVeri }) {
             <Gosterge baslik="Karar süresi (medyan)" deger={o.bildirim.karar_medyan_dk == null ? '—' : `${sayi(o.bildirim.karar_medyan_dk, 1)} dk`} />
             <Gosterge baslik="Çevrimdışı gönderilen" deger={sayi(o.bildirim.cevrimdisi_kuyruktan)}
               aciklama="İnternet yokken yazılıp sonra iletilen" />
+            <Gosterge baslik="Anlık uyarı abonesi" deger={sayi(o.saha.anlik_uyari_abone)}
+              aciklama="Acil duyuruları telefonda alan" />
           </div>
 
           <h3>Kullanıcı geri bildirimi <span className="soluk">· {sayi(g.toplam)} yanıt</span></h3>

@@ -52,7 +52,8 @@ export default function PlanlamaSekmeleri(p) {
         )}
         {sekme === 6 && (
           <SahaYonetimi alanlar={p.alanDurumlari} setAlanlar={p.setAlanDurumlari}
-            duyurular={p.duyuruListe} setDuyurular={p.setDuyuruListe} />
+            duyurular={p.duyuruListe} setDuyurular={p.setDuyuruListe} saat={p.saat}
+            onParcalariKapat={p.onParcalariKapat} onParcalariAc={p.onParcalariAc} />
         )}
         {sekme === 7 && <PilotOlcumleri veri={p.pilotVeri} setVeri={p.setPilotVeri} />}
       </div>

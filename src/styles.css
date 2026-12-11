@@ -346,3 +346,7 @@ button.tehlike { background: var(--kotu); }
 .bildirim-listesi li.duyuru-bilgi { border-left-color: var(--mavi); }
 .bildirim-listesi li.alan-acik { border-left-color: var(--iyi); }
 .bildirim-listesi li.alan-kapali { border-left-color: #6b7280; }
+/* ---- Tatbikat kartı (yeni sınıf) ---- */
+.tatbikat-kart { border: 2px solid #d97706; background: #fffbeb; border-radius: 10px; padding: 10px 14px; margin: 10px 0; }
+.tatbikat-kart h3 { margin-top: 2px; }
+.tatbikat-kart .gostergeler { margin: 8px 0; }

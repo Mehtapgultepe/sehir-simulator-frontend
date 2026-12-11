@@ -228,6 +228,10 @@ export default function App() {
 
   const parcalariKapat = (parcalar, metin) =>
     kapaliDegistir(Array.from(new Set([...kapaliRef.current, ...parcalar])), metin)
+  const parcalariAc = (parcalar, metin) => {
+    const acilacak = new Set(parcalar)
+    kapaliDegistir(kapaliRef.current.filter((p) => !acilacak.has(p)), metin)
+  }
 
   const onSenaryoAc = (r) => {
     setCanli(false); setSaat(r.saat)
@@ -393,7 +397,7 @@ export default function App() {
                 kirilganGoster={kirilganGoster} setKirilganGoster={setKirilganGoster}
                 bildirimListe={bildirimListe} setBildirimListe={setBildirimListe}
                 bildirimGoster={bildirimGoster} setBildirimGoster={setBildirimGoster}
-                onParcalariKapat={parcalariKapat}
+                onParcalariKapat={parcalariKapat} onParcalariAc={parcalariAc}
                 pilotVeri={pilotVeri} setPilotVeri={setPilotVeri}
                 alanDurumlari={alanDurumlari} setAlanDurumlari={setAlanDurumlari}
                 duyuruListe={duyuruListe} setDuyuruListe={setDuyuruListe}

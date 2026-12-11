@@ -4,7 +4,7 @@ import { api } from '../api'
 
 const ANAHTARLAR = {
   rota: 'guvenli-yol-son-rota', paket: 'guvenli-yol-paket', kuyruk: 'guvenli-yol-bekleyen',
-  profil: 'guvenli-yol-profil', anket: 'guvenli-yol-anket',
+  profil: 'guvenli-yol-profil', anket: 'guvenli-yol-anket', gorunum: 'guvenli-yol-gorunum', dil: 'guvenli-yol-dil',
 }
 
 function oku(anahtar, varsayilan = null) {
@@ -18,6 +18,12 @@ export const sonRota = { al: () => oku(ANAHTARLAR.rota), koy: (r) => yaz(ANAHTAR
 export const paket = { al: () => oku(ANAHTARLAR.paket), koy: (p) => yaz(ANAHTARLAR.paket, p) }
 export const profil = { al: () => oku(ANAHTARLAR.profil, 'standart'), koy: (p) => yaz(ANAHTARLAR.profil, p) }
 export const anket = { yapildi: () => oku(ANAHTARLAR.anket, false) === true, isaretle: () => yaz(ANAHTARLAR.anket, true) }
+// Görünüm: büyük yazı ve yüksek kontrast. İlk açılışta telefonun "daha fazla kontrast" ayarı izlenir.
+export const gorunum = {
+  al: () => oku(ANAHTARLAR.gorunum, null)
+    || { buyuk: false, kontrast: !!window.matchMedia?.('(prefers-contrast: more)').matches },
+  koy: (g) => yaz(ANAHTARLAR.gorunum, g),
+}
 
 // "Bu cihazdaki verilerimi sil": tarayıcıda saklanan her şey ve çevrimdışı önbellek
 export async function cihazdakiVerileriSil() {

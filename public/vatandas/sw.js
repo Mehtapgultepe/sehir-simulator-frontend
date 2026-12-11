@@ -3,7 +3,8 @@
 // - /api/vatandas/paket (toplanma alanları, hastaneler, onaylı kapalı yollar): önce ağ, sonra kopya.
 // - Harita karoları: yalnız görüntülenenler saklanır (toplu indirme yok), en fazla 400 karo.
 // - Diğer API istekleri (rota, bildirim) önbelleğe alınmaz; sayfa son rotayı kendisi saklar.
-const SURUM = 'guvenli-yol-v2'
+// - Anlık uyarı: sunucudan gelen acil duyuru bildirim olarak gösterilir, dokununca sayfa açılır.
+const SURUM = 'guvenli-yol-v3'
 const KAROLAR = 'guvenli-yol-karolar-v1'
 const EN_FAZLA_KARO = 400
 const KABUK = ['/vatandas/', '/vatandas/manifest.webmanifest', '/vatandas/ikon-192.png']
@@ -59,4 +60,27 @@ self.addEventListener('fetch', (e) => {
     return
   }
   if (/(^|\.)tile\.openstreetmap\.org$/.test(url.hostname)) e.respondWith(onceDepo(istek, KAROLAR))
+})
+
+self.addEventListener('push', (e) => {
+  let v = {}
+  try { v = e.data ? e.data.json() : {} } catch (er) { v = { metin: e.data ? e.data.text() : '' } }
+  e.waitUntil(self.registration.showNotification(v.baslik || 'Güvenli Yol', {
+    body: v.metin || '',
+    icon: '/vatandas/ikon-192.png',
+    badge: '/vatandas/ikon-192.png',
+    tag: 'guvenli-yol-duyuru',
+    renotify: true,
+    requireInteraction: v.seviye === 'acil',
+    data: { url: v.url || '/vatandas/' },
+  }))
+})
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close()
+  const hedef = new URL(e.notification.data?.url || '/vatandas/', self.location.origin).href
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((pencereler) => {
+    const acik = pencereler.find((p) => p.url.startsWith(new URL('/vatandas/', self.location.origin).href))
+    return acik ? acik.focus() : self.clients.openWindow(hedef)
+  }))
 })

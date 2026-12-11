@@ -10,8 +10,9 @@ ReactDOM.createRoot(document.getElementById('kok')).render(
   </React.StrictMode>,
 )
 
-// Çevrimdışı kullanım: yalnız derlenmiş sürümde (geliştirme sunucusunda önbellek kafa karıştırır)
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+// Çevrimdışı kullanım ve anlık uyarı için service worker. Geliştirme sunucusunda da kaydedilir (sunumda
+// `npm run dev` kullanılıyor); sayfa ve paket her zaman önce ağdan istendiği için eski sürüm takılı kalmaz.
+if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/vatandas/sw.js', { scope: '/vatandas/' }).catch(() => {})
   })
